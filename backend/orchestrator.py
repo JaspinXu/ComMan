@@ -25,6 +25,8 @@ class Orchestrator:
 
         run_id = uuid4().hex
         model = request.model or self.provider.model
+        if self.provider.name == "local-demo" and model != self.provider.model:
+            raise ValueError("The offline provider does not support model overrides")
         self.repository.create_run(run_id, request.background, request.prompt, self.provider.name, model)
         sequence = 0
 
@@ -37,16 +39,17 @@ class Orchestrator:
             )
             return await asyncio.to_thread(self.repository.add_event, item)
 
-        yield await event("status", f"收到新的提问，{len(agents)} 名 Agent 将依次回答。", metadata={"provider": self.provider.name, "model": model})
-        transcript = [
-            {"agent_id": item.agent_id or "", "name": item.name, "content": item.content}
-            for item in request.history[-60:]
-        ]
-        transcript.append({"agent_id": "", "name": "用户", "content": request.prompt})
-        generated_count = 0
+        finished = False
         try:
+            yield await event("status", f"收到新的提问，{len(agents)} 名 Agent 将依次回答。", metadata={"provider": self.provider.name, "model": model})
+            transcript = [
+                {"agent_id": item.agent_id or "", "name": item.name, "content": item.content}
+                for item in request.history[-60:]
+            ]
+            transcript.append({"agent_id": "", "name": "用户", "content": request.prompt})
+            generated_count = 0
             for order, agent in enumerate(agents, start=1):
-                content = await self.provider.generate(agent, request.background, request.prompt, transcript)
+                content = await self.provider.generate(agent, request.background, request.prompt, transcript, model=model)
                 transcript.append({"agent_id": agent.id, "name": agent.name, "content": content})
                 generated_count += 1
                 yield await event(
@@ -54,7 +57,13 @@ class Orchestrator:
                     metadata={"order": order, "role": agent.role, "can_respond_to_previous": order > 1},
                 )
             self.repository.finish_run(run_id, "completed")
+            finished = True
             yield await event("complete", "所有 Agent 已依次回答。", metadata={"message_count": generated_count})
         except Exception as exc:
             self.repository.finish_run(run_id, "failed")
+            finished = True
             yield await event("error", str(exc))
+        finally:
+            if not finished:
+                # Also covers cancellation and closing the stream between yields.
+                self.repository.finish_run(run_id, "cancelled")

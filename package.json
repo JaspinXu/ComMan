@@ -1,5 +1,5 @@
 {
-  "name": "comman_agents",
+  "name": "comman",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -10,8 +10,10 @@
     "build": "vinext build",
     "start": "vinext start",
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
-    "verify": "npm run lint && npm test",
-    "backend:test": "conda run --no-capture-output -n pytorch_env python -m unittest discover -s backend/tests -v",
+    "verify": "npm run lint && npm run typecheck && npm run test:unit && npm test",
+    "backend:test": "python -m unittest discover -s backend/tests -v",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --experimental-strip-types --test tests/api.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext --ignore-pattern .vite --ignore-pattern .wrangler"
   },
   "dependencies": {

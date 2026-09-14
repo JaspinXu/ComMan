@@ -21,7 +21,7 @@ class LLMProvider(ABC):
     model: str
 
     @abstractmethod
-    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]]) -> str:
+    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]], *, model: str | None = None) -> str:
         raise NotImplementedError
 
     @abstractmethod
@@ -48,13 +48,13 @@ class SoCLaaSProvider(LLMProvider):
             self._raise(response)
             return response.json().get("data", [])
 
-    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]]) -> str:
+    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]], *, model: str | None = None) -> str:
         messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt(agent, background, self.tools)}]
         if transcript:
             context = "\n".join(f"{item['name']}：{item['content']}" for item in transcript[-30:])
             messages.append({"role": "user", "content": f"此前的连续对话（包括用户与其他 Agent）：\n{context}"})
         messages.append({"role": "user", "content": prompt})
-        payload = {"model": self.model, "messages": messages, "temperature": 0.75, "max_tokens": 600}
+        payload = {"model": model or self.model, "messages": messages, "temperature": 0.75, "max_tokens": 600}
         async with httpx.AsyncClient(timeout=self.settings.request_timeout_seconds) as client:
             response = await client.post(
                 f"{self.settings.soclaas_base_url}/chat/completions",
@@ -65,7 +65,7 @@ class SoCLaaSProvider(LLMProvider):
             data = response.json()
         try:
             return data["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError) as exc:
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
             raise ProviderError("SoC LaaS returned an unexpected response shape") from exc
 
     async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage]) -> str:
@@ -83,7 +83,7 @@ class SoCLaaSProvider(LLMProvider):
             data = response.json()
         try:
             return data["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError) as exc:
+        except (KeyError, IndexError, TypeError, AttributeError) as exc:
             raise ProviderError("SoC LaaS returned an unexpected response shape") from exc
 
     @staticmethod
@@ -106,7 +106,7 @@ class LocalDemoProvider(LLMProvider):
     def __init__(self, tools: ToolRegistry):
         self.tools = tools
 
-    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]]) -> str:
+    async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]], *, model: str | None = None) -> str:
         previous_agent = next((item for item in reversed(transcript) if item.get("agent_id")), None)
         previous = f"我想接着回应{previous_agent['name']}：{previous_agent['content'][:42]}……" if previous_agent else "这是我在这一轮首先关注的事情。"
         trait = agent.traits[0] if agent.traits else "审慎"

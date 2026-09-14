@@ -22,7 +22,7 @@ export function AgentInspector({ agent, agentCount, health, tools, generatingPor
   const [newAttributeName, setNewAttributeName] = useState("");
   const [newAttributeContent, setNewAttributeContent] = useState("");
   const attributes = agent.customAttributes ?? [];
-  const jsonConfig = useMemo(() => JSON.stringify({ schema: "comman_agents/v1", agent }, null, 2), [agent]);
+  const jsonConfig = useMemo(() => JSON.stringify({ schema: "ComMan/v1", agent }, null, 2), [agent]);
 
   function updateAttribute(index: number, patch: Partial<CustomAttribute>) {
     onUpdate({ customAttributes: attributes.map((item, current) => current === index ? { ...item, ...patch } : item) });
@@ -69,7 +69,7 @@ export function AgentInspector({ agent, agentCount, health, tools, generatingPor
       <div className="trait-editor"><span>核心特质</span><div>{agent.traits.map((trait) => <button key={trait} onClick={() => onUpdate({ traits: agent.traits.filter((item) => item !== trait) })}>{trait} ×</button>)}</div><form onSubmit={(event) => { event.preventDefault(); if (newTrait.trim()) { onUpdate({ traits: [...agent.traits, newTrait.trim()] }); setNewTrait(""); } }}><input placeholder="添加一个特质" value={newTrait} onChange={(event) => setNewTrait(event.target.value)} /><button>＋</button></form></div>
     </div>}
     {tab === "tools" && <div className="panel-body"><div className="tool-summary"><span><b>{agent.tools.length}</b> 个能力已授权</span><small>Python 工具注册边界</small></div><div className="tool-list">{tools.map((tool) => <button key={tool.id} className={agent.tools.includes(tool.id) ? "enabled" : ""} onClick={() => onUpdate({ tools: agent.tools.includes(tool.id) ? agent.tools.filter((item) => item !== tool.id) : [...agent.tools, tool.id] })}><i>{tool.id.slice(0, 2)}</i><span><b>{tool.label}</b><small>{tool.uri}</small></span><em>{agent.tools.includes(tool.id) ? "已允许" : "未授权"}</em></button>)}</div></div>}
-    {tab === "json" && <div className="panel-body json-panel"><div className="json-head"><span>comman_agents.config.json</span><button onClick={() => navigator.clipboard?.writeText(jsonConfig)}>复制</button></div><pre>{jsonConfig}</pre><p>界面中的每一项都能在这里找到对应字段。</p></div>}
+    {tab === "json" && <div className="panel-body json-panel"><div className="json-head"><span>ComMan.config.json</span><button onClick={() => navigator.clipboard?.writeText(jsonConfig)}>复制</button></div><pre>{jsonConfig}</pre><p>界面中的每一项都能在这里找到对应字段。</p></div>}
     <div className="provider-card"><div><span className="status-dot" /><b>{health?.provider === "soclaas" ? "SoC LaaS 已连接" : "离线模式"}</b></div><code>Python :8000 → {health?.model ?? "等待连接"}</code><p>{health?.live_provider_configured ? "真实模型推理 · SQLite 运行记录 · 本地工具边界" : "设置 SOCLAAS_API_KEY 后重启即可启用真实推理"}</p></div>
   </aside>;
 }

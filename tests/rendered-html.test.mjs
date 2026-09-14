@@ -14,14 +14,14 @@ async function render() {
   );
 }
 
-test("server-renders the comman_agents demo", async () => {
+test("server-renders the ComMan demo", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>comman_agents · 群像<\/title>/i);
-  assert.match(html, /comman_agents/);
+  assert.match(html, /<title>ComMan · 群像<\/title>/i);
+  assert.match(html, /ComMan/);
   assert.match(html, /产品共创小组/);
   assert.match(html, /Local Engine/);
   assert.match(html, /点击名称即可编辑/);
@@ -45,7 +45,7 @@ test("keeps persona configuration transparent and local-demo safe", async () => 
   ]);
   const source = [page, ...studioSources].join("\n");
 
-  assert.match(source, /schema:\s*"comman_agents\/v1"/);
+  assert.match(source, /schema:\s*"ComMan\/v1"/);
   assert.match(source, /\/api\/health/);
   assert.match(source, /\/api\/agents/);
   assert.match(source, /\/api\/settings/);
@@ -83,12 +83,12 @@ test("keeps persona configuration transparent and local-demo safe", async () => 
   assert.doesNotMatch(source, /person-card-hit|person-copy|portrait-figure|tool-dots/);
   assert.match(source, /method:\s*"POST"/);
   assert.match(source, /添加新人物/);
-  assert.match(source, /comman agents/);
+  assert.match(source, /ComMan/);
   assert.doesNotMatch(source, /场景库/);
   assert.doesNotMatch(source, /seedScenes|scene-flow|scene-card|需求探索|方案设计|观点辩论|风险评审/);
   assert.doesNotMatch(source, /MULTI-AGENT COMPOSITION STUDIO/);
-  assert.match(layout, /comman_agents · 群像/);
-  assert.match(packageJson, /"name": "comman_agents"/);
+  assert.match(layout, /ComMan · 群像/);
+  assert.match(packageJson, /"name": "comman"/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   assert.doesNotMatch(packageJson, /drizzle/);
 });

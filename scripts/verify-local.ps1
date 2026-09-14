@@ -1,24 +1,25 @@
 [CmdletBinding()]
-param()
+param([string]$CondaEnv = "")
 
 $ErrorActionPreference = "Stop"
-$envName = "pytorch_env"
+$envName = $CondaEnv
 $projectRoot = Split-Path -Parent $PSScriptRoot
 
 function Invoke-InProjectEnvironment {
   param([Parameter(Mandatory = $true)][string[]]$Command)
-  & conda run --no-capture-output -n $envName @Command
+  if ($envName) { & conda run --no-capture-output -n $envName @Command }
+  else { & $Command[0] @($Command | Select-Object -Skip 1) }
   if ($LASTEXITCODE -ne 0) { throw "Verification failed in '$envName': $($Command -join ' ')" }
 }
 
-if (-not (Get-Command conda -ErrorAction SilentlyContinue)) {
+if ($envName -and -not (Get-Command conda -ErrorAction SilentlyContinue)) {
   throw "Conda was not found. Open Anaconda Prompt or add Conda to PATH."
 }
 
 Push-Location $projectRoot
 try {
-  Write-Host "Verifying full stack with existing Conda environment: $envName" -ForegroundColor Cyan
-  Invoke-InProjectEnvironment @("python", "-c", "import sys, fastapi, uvicorn, httpx, pydantic; assert sys.prefix.lower().endswith('pytorch_env'); print('Python:', sys.version.split()[0], '|', sys.executable)")
+  Write-Host "Verifying full stack (Conda override: $envName)" -ForegroundColor Cyan
+  Invoke-InProjectEnvironment @("python", "-c", "import sys, fastapi, uvicorn, httpx, pydantic; print('Python:', sys.version.split()[0], '|', sys.executable)")
   Invoke-InProjectEnvironment @("python", "-m", "unittest", "discover", "-s", "backend/tests", "-v")
   Invoke-InProjectEnvironment @("node", "--version")
   Invoke-InProjectEnvironment @("npm", "--version")

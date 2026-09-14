@@ -110,7 +110,7 @@ def create_router(runtime: Runtime) -> APIRouter:
                 return {"provider": runtime.provider.name, "data": await runtime.provider.list_models()}
             except Exception as exc:
                 raise HTTPException(status_code=502, detail=str(exc)) from exc
-        return {"provider": runtime.provider.name, "data": [{"id": runtime.provider.model, "owned_by": "comman_agents", "description": "离线规则演示；配置 API Key 后自动切换 SoC LaaS。"}]}
+        return {"provider": runtime.provider.name, "data": [{"id": runtime.provider.model, "owned_by": "ComMan", "description": "离线规则演示；配置 API Key 后自动切换 SoC LaaS。"}]}
 
     @router.post("/api/tools/{tool_name}/execute", response_model=ToolExecuteResponse)
     def execute_tool(tool_name: str, request: ToolExecuteRequest) -> ToolExecuteResponse:
@@ -150,6 +150,6 @@ def create_router(runtime: Runtime) -> APIRouter:
 
     @router.get("/")
     def root():
-        return {"name": "comman_agents API", "docs": "/docs", "health": "/api/health"}
+        return {"name": "ComMan API", "docs": "/docs", "health": "/api/health"}
 
     return router

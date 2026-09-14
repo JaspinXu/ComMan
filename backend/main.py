@@ -17,7 +17,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
         resolved_runtime.repository.initialize()
         yield
 
-    application = FastAPI(title="comman_agents API", version="0.3.0", lifespan=lifespan)
+    application = FastAPI(title="ComMan API", version="0.3.0", lifespan=lifespan)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],

@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -14,7 +14,7 @@ from backend.imagegen import ImageGenerationError, PortraitGenerator, portrait_p
 from backend.main import create_app
 from backend.models import ChatMessage, CustomAttribute, EnsembleMessage, RunRequest, StudioSettings
 from backend.orchestrator import Orchestrator
-from backend.providers import LocalDemoProvider
+from backend.providers import LocalDemoProvider, ProviderError, SoCLaaSProvider
 from backend.repository import Repository
 from backend.runtime import build_runtime
 from backend.tools import ToolRegistry
@@ -53,6 +53,32 @@ class BackendTest(unittest.TestCase):
         self.repository.save_studio_settings(StudioSettings(groupName="跨学科研究团"))
         self.repository.initialize()
         self.assertEqual(self.repository.get_studio_settings().group_name, "跨学科研究团")
+
+    def test_database_rename_preserves_existing_workspaces(self) -> None:
+        root = Path(self.temp.name)
+        with patch("backend.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(Settings.from_env().database_path, root / "data/ComMan.db")
+            legacy = root / "data/comman_agents.db"
+            repository = Repository(legacy)
+            repository.initialize()
+            repository.save_studio_settings(StudioSettings(groupName="Existing team"))
+            selected = Settings.from_env().database_path
+            self.assertEqual(selected, legacy)
+            self.assertEqual(Repository(selected).get_studio_settings().group_name, "Existing team")
+            (root / "data/persona_lab.db").touch()
+            self.assertEqual(Settings.from_env().database_path, root / "data/persona_lab.db")
+            (root / "data/ComMan.db").touch()
+            self.assertEqual(Settings.from_env().database_path, root / "data/ComMan.db")
+
+    def test_database_environment_aliases_and_precedence(self) -> None:
+        root = Path(self.temp.name)
+        with patch("backend.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
+            os.environ["PERSONA_LAB_DB"] = "old.db"
+            self.assertEqual(Settings.from_env().database_path, root / "old.db")
+            os.environ["COMMAN_AGENTS_DB"] = "previous.db"
+            self.assertEqual(Settings.from_env().database_path, root / "previous.db")
+            os.environ["COMMAN_DB"] = "current.db"
+            self.assertEqual(Settings.from_env().database_path, root / "current.db")
 
     def test_agent_deletion_survives_restart_and_keeps_one_agent(self) -> None:
         self.assertTrue(self.repository.delete_agent("linxi"))
@@ -140,6 +166,92 @@ class BackendTest(unittest.TestCase):
         self.assertEqual(run.background, "三位成员正在讨论一个尚未验证的新产品。")
         self.assertEqual(len(run.events), 5)
         self.assertIn("林溪", events[2].content)
+
+    def test_model_override_reaches_provider_and_run_history(self) -> None:
+        import httpx
+
+        settings = Settings(
+            database_path=Path(self.temp.name) / "provider.db",
+            soclaas_base_url="https://provider.example/v1", soclaas_api_key="test",
+            soclaas_model="default-model", request_timeout_seconds=5,
+            imagegen_base_url="", imagegen_api_key=None, imagegen_model="",
+            agent_image_path=Path(self.temp.name) / "images",
+        )
+        provider = SoCLaaSProvider(settings, ToolRegistry())
+        client = AsyncMock()
+        client.post.return_value = httpx.Response(200, json={"choices": [{"message": {"content": "reply"}}]})
+        client.__aenter__.return_value = client
+
+        async def collect(model):
+            request = RunRequest(background="context", agent_ids=["linxi"], model=model)
+            return [event async for event in Orchestrator(self.repository, provider).run(request)]
+
+        import json
+        with patch("backend.providers.httpx.AsyncClient", return_value=client):
+            events = asyncio.run(collect("selected-model"))
+            self.assertEqual(json.loads(client.post.call_args.kwargs["content"])["model"], "selected-model")
+            self.assertEqual(self.repository.get_run(events[0].run_id).model, "selected-model")
+            asyncio.run(collect(None))
+            self.assertEqual(json.loads(client.post.call_args.kwargs["content"])["model"], "default-model")
+        self.assertEqual(provider.model, "default-model")
+
+    def test_closing_run_stream_marks_it_cancelled(self) -> None:
+        async def close_stream():
+            stream = Orchestrator(self.repository, LocalDemoProvider(ToolRegistry())).run(
+                RunRequest(background="context", agent_ids=["linxi"])
+            )
+            first = await anext(stream)
+            await stream.aclose()
+            return first.run_id
+
+        run = self.repository.get_run(asyncio.run(close_stream()))
+        self.assertEqual(run.status, "cancelled")
+        self.assertIsNotNone(run.completed_at)
+
+    def test_cancelling_generation_marks_run_cancelled(self) -> None:
+        async def cancel_generation():
+            provider = LocalDemoProvider(ToolRegistry())
+            started = asyncio.Event()
+
+            async def slow_generate(*args, **kwargs):
+                started.set()
+                await asyncio.Event().wait()
+
+            provider.generate = slow_generate
+            stream = Orchestrator(self.repository, provider).run(
+                RunRequest(background="context", agent_ids=["linxi"])
+            )
+            first = await anext(stream)
+            task = asyncio.create_task(anext(stream))
+            await started.wait()
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            return first.run_id
+
+        run = self.repository.get_run(asyncio.run(cancel_generation()))
+        self.assertEqual(run.status, "cancelled")
+        self.assertIsNotNone(run.completed_at)
+
+    def test_provider_failure_is_persisted(self) -> None:
+        async def collect():
+            provider = LocalDemoProvider(ToolRegistry())
+            provider.generate = AsyncMock(side_effect=ProviderError("provider unavailable"))
+            request = RunRequest(background="context", agent_ids=["linxi"])
+            return [event async for event in Orchestrator(self.repository, provider).run(request)]
+
+        events = asyncio.run(collect())
+        self.assertEqual([event.type for event in events], ["status", "error"])
+        self.assertEqual(self.repository.get_run(events[0].run_id).status, "failed")
+
+    def test_offline_model_override_is_rejected_without_creating_a_run(self) -> None:
+        async def collect():
+            request = RunRequest(background="context", agent_ids=["linxi"], model="live-model")
+            return [event async for event in Orchestrator(self.repository, LocalDemoProvider(ToolRegistry())).run(request)]
+
+        with self.assertRaisesRegex(ValueError, "offline provider"):
+            asyncio.run(collect())
+        self.assertEqual(self.repository.list_runs(), [])
 
     def test_portrait_prompt_uses_full_persona(self) -> None:
         agent = self.repository.get_agent("linxi")

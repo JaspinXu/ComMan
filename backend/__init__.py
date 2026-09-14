@@ -1,1 +1,1 @@
-"""comman_agents backend package."""
+"""ComMan backend package."""

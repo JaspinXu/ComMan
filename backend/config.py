@@ -40,9 +40,16 @@ class Settings:
             "SOCLAAS_BASE_URL", "https://soclaas-api.comp.nus.edu.sg/v1"
         ).rstrip("/")
         soclaas_api_key = os.getenv("SOCLAAS_API_KEY") or None
-        legacy_database = PROJECT_ROOT / "data/persona_lab.db"
-        default_database = "data/persona_lab.db" if legacy_database.exists() else "data/comman_agents.db"
-        database_value = os.getenv("COMMAN_AGENTS_DB") or os.getenv("PERSONA_LAB_DB") or default_database
+        # Reuse existing databases after the rename instead of creating an empty workspace.
+        database_candidates = ("data/ComMan.db", "data/persona_lab.db", "data/comman_agents.db")
+        default_database = next(
+            (name for name in database_candidates if (PROJECT_ROOT / name).is_file()),
+            database_candidates[0],
+        )
+        database_value = (
+            os.getenv("COMMAN_DB") or os.getenv("COMMAN_AGENTS_DB")
+            or os.getenv("PERSONA_LAB_DB") or default_database
+        )
         database_path = Path(database_value)
         if not database_path.is_absolute():
             database_path = PROJECT_ROOT / database_path

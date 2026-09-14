@@ -15,6 +15,13 @@ function formatTime(value: string): string {
   }).format(new Date(value));
 }
 
+const statusLabels: Record<string, string> = {
+  completed: "已完成",
+  running: "运行中",
+  failed: "失败",
+  cancelled: "已中断",
+};
+
 export function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefresh }: Props) {
   const transcript = selectedRun?.events.filter((event) => event.type === "message" || event.type === "error" || event.type === "tool") ?? [];
   return <section className="run-history-view">
@@ -26,7 +33,7 @@ export function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefr
     {!loading && !error && runs.length === 0 && <div className="run-history-empty"><b>还没有运行记录</b><p>返回工作室向所有 Agent 提问，完成后的对话会出现在这里。</p></div>}
     {runs.length > 0 && <div className="run-history-layout">
       <aside className="run-list" aria-label="历史运行列表">{runs.map((run) => <button type="button" key={run.id} className={selectedRun?.id === run.id ? "active" : ""} onClick={() => onSelect(run.id)}>
-        <span><i className={`run-status ${run.status}`} />{run.status === "completed" ? "已完成" : run.status}</span>
+        <span><i className={`run-status ${run.status}`} />{statusLabels[run.status] ?? run.status}</span>
         <b>{run.prompt}</b>
         <small>{formatTime(run.created_at)} · {run.model}</small>
       </button>)}</aside>

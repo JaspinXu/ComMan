@@ -1,4 +1,4 @@
-# Install only into the existing pytorch_env if one of these imports is missing.
+# Install into your active Python environment.
 fastapi>=0.115,<1
 uvicorn>=0.30,<1
 httpx>=0.27,<1

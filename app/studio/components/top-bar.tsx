@@ -8,7 +8,7 @@ type Props = {
 
 export function TopBar({ health, activeView, onViewChange }: Props) {
   return <header className="topbar">
-    <div className="brand-block"><span className="brand-name">comman agents</span></div>
+    <div className="brand-block"><span className="brand-name">ComMan</span></div>
     <nav className="primary-nav" aria-label="主导航"><button type="button" className={`nav-item ${activeView === "studio" ? "active" : ""}`} onClick={() => onViewChange("studio")}>工作室</button><button type="button" className={`nav-item ${activeView === "runs" ? "active" : ""}`} onClick={() => onViewChange("runs")}>运行记录</button></nav>
     <div className="top-actions">
       <div className={`provider-pill ${health ? "online" : ""}`}><i /> {health?.provider === "soclaas" ? "SoC LaaS" : "Local Engine"} <span>{health?.model ?? "connecting"}</span></div>

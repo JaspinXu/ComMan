@@ -36,7 +36,7 @@ export const studioApi = {
   listRuns: () => request<RunSummary[]>("/api/runs?limit=100"),
   getRun: (runId: string) => request<RunSummary>(`/api/runs/${runId}`),
   chat: (agentId: string, message: string, history: ChatMessage[]) => request<{ reply: string }>(`/api/agents/${agentId}/chat`, {
-    method: "POST", headers: jsonHeaders, body: JSON.stringify({ message, history }),
+    method: "POST", headers: jsonHeaders, body: JSON.stringify({ message, history: history.slice(-20) }),
   }),
   async runEnsemble(
     background: string,
@@ -48,19 +48,34 @@ export const studioApi = {
     const response = await fetch(`${apiBase()}/api/runs`, {
       method: "POST",
       headers: jsonHeaders,
-      body: JSON.stringify({ background, prompt, agent_ids: agentIds, history }),
+      body: JSON.stringify({ background, prompt, agent_ids: agentIds, history: history.slice(-60) }),
     });
     if (!response.ok || !response.body) throw new Error(await response.text());
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    while (true) {
-      const { done, value } = await reader.read();
-      buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as RunEvent);
-      if (done) break;
+    let terminalEventReceived = false;
+    function emit(line: string) {
+      if (!line.trim()) return;
+      const event = JSON.parse(line) as RunEvent;
+      onEvent(event);
+      if (event.type === "complete" || event.type === "error") terminalEventReceived = true;
+    }
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) emit(line);
+        if (done) {
+          emit(buffer);
+          break;
+        }
+      }
+      if (!terminalEventReceived) throw new Error("连接提前结束，请查看运行记录或重试。");
+    } finally {
+      try { await reader.cancel(); } finally { reader.releaseLock(); }
     }
   },
 };

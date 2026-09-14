@@ -1,4 +1,6 @@
-# 群像 · Multi-Agent Studio
+# ComMan · 群像
+
+ComMan combines **common** and **man**: shared context, individual minds.
 
 A full-stack workspace for designing character agents and running transparent, persistent multi-agent conversations.
 
@@ -41,12 +43,12 @@ FastAPI :8000
 ### Prerequisites
 
 - Python 3.11 or a compatible environment
-- Node.js and npm
-- Access to an OpenAI-compatible chat-completions endpoint
+- Node.js 22.13+ and npm
+- Optional: access to an OpenAI-compatible chat-completions endpoint for live AI
 
 ```bash
-git clone https://github.com/JaspinXu/comman_agents.git
-cd comman_agents
+git clone https://github.com/JaspinXu/ComMan.git
+cd ComMan
 python -m pip install -r backend/requirements.txt
 npm ci
 ```
@@ -77,7 +79,16 @@ It starts the FastAPI service, waits for the health endpoint, and launches the f
 - API documentation: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/api/health`
 
-The launcher currently targets the author's `pytorch_env` Conda environment. If your environment has a different name, update the script or run the frontend and backend commands directly.
+The launcher uses Python and Node.js from your current PATH. To select a Conda environment, pass `-CondaEnv pytorch_env` (or your environment name). The verification script accepts the same option.
+
+On any platform, you can also start the two services in separate terminals from the repository root:
+
+```bash
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+npm run dev
+```
+
+Without an API key, the backend uses the clearly labeled, deterministic `local-demo` provider. No external model is called in this mode.
 
 ## Verify the stack
 
@@ -85,7 +96,16 @@ The launcher currently targets the author's `pytorch_env` Conda environment. If 
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-local.ps1
 ```
 
-The verification script checks the Python environment, backend agent/orchestration/storage behavior, frontend linting, production build, and server-rendered pages.
+The verification script checks backend behavior, frontend linting, TypeScript types, API streaming behavior, the production build, and server-rendered pages. Cross-platform equivalents:
+
+```bash
+npm run backend:test
+npm run verify
+```
+
+Multi-agent requests can select a model using the optional `model` field; that model is sent to the provider and recorded in run history. The offline provider only accepts its own model. Interrupted runs are marked `cancelled`; frontend streams report an error if they end without a terminal event.
+
+Conversation context sent by the frontend is bounded to the most recent 20 direct-chat messages or 60 group messages. Run events are persisted; the active chat window is currently session-only.
 
 ## Main API
 
@@ -134,3 +154,9 @@ worker/                     Hosted frontend entry point
 
 The checked-in example is configured around an institutional OpenAI-compatible provider. External users need their own compatible endpoint and model access. Image generation is optional and must be configured separately; the application does not silently substitute a different provider.
 
+
+## Configuration compatibility
+
+New installations use `COMMAN_DB` and `data/ComMan.db`. Existing `COMMAN_AGENTS_DB` and `PERSONA_LAB_DB` settings remain supported. Without an explicit path, the backend reuses an existing `data/ComMan.db`, `data/persona_lab.db`, or `data/comman_agents.db` (in that order), so renaming the project does not discard local history.
+
+The repository and UI use **ComMan**; the private npm package uses lowercase `comman` to follow npm naming conventions. The displayed configuration schema is `ComMan/v1`.
