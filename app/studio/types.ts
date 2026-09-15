@@ -37,9 +37,16 @@ export type Health = {
   provider: string;
   live_provider_configured: boolean;
   model: string;
+  database: string;
   tools: ToolManifest[];
   image_provider: string;
   image_generation_configured: boolean;
+};
+
+export type ModelOption = {
+  id: string;
+  owned_by?: string;
+  description?: string;
 };
 
 export type StudioSettings = {
@@ -90,3 +97,13 @@ export type EnsembleLine = {
 };
 
 export type InspectorTab = "identity" | "mind" | "tools" | "json";
+
+/** Whether the character sheet on screen has reached SQLite yet. */
+export type SaveState = "idle" | "saving" | "saved" | "error";
+
+export type Theme = "light" | "dark";
+
+export type RunOptions = {
+  model?: string;
+  signal?: AbortSignal;
+};

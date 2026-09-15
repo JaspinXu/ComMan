@@ -22,13 +22,20 @@ export const metadata: Metadata = {
   },
 };
 
+// Applying the stored appearance before first paint avoids a light flash on a
+// dark desktop. It runs ahead of hydration, so React never renders the wrong one.
+const themeBootstrap = `(function(){try{var s=localStorage.getItem("comman-theme");document.documentElement.dataset.theme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body>{children}</body>
     </html>
   );

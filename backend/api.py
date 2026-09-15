@@ -97,8 +97,10 @@ def create_router(runtime: Runtime) -> APIRouter:
         agent = repository.get_agent(agent_id)
         if not agent:
             raise HTTPException(status_code=404, detail="Agent not found")
+        if request.model and not isinstance(runtime.provider, SoCLaaSProvider) and request.model != runtime.provider.model:
+            raise HTTPException(status_code=400, detail="The offline provider does not support model overrides")
         try:
-            reply = await runtime.provider.direct_chat(agent, request.message, request.history)
+            reply = await runtime.provider.direct_chat(agent, request.message, request.history, model=request.model)
         except Exception as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return DirectChatResponse(agent_id=agent.id, agent_name=agent.name, reply=reply)
@@ -135,7 +137,11 @@ def create_router(runtime: Runtime) -> APIRouter:
                     yield json.dumps(event.model_dump(mode="json"), ensure_ascii=False) + "\n"
             except ValueError as exc:
                 yield json.dumps({"type": "error", "content": str(exc)}, ensure_ascii=False) + "\n"
-        return StreamingResponse(stream(), media_type="application/x-ndjson")
+        return StreamingResponse(
+            stream(),
+            media_type="application/x-ndjson",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
 
     @router.get("/api/runs", response_model=list[RunSummary])
     def list_runs(limit: int = Query(default=20, ge=1, le=100)) -> list[RunSummary]:

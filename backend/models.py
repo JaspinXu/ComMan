@@ -102,6 +102,7 @@ class ChatMessage(BaseModel):
 class DirectChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: list[ChatMessage] = Field(default_factory=list, max_length=30)
+    model: str | None = Field(default=None, max_length=200)
 
 
 class DirectChatResponse(BaseModel):

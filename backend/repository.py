@@ -65,6 +65,7 @@ class Repository:
                     UNIQUE(run_id, sequence)
                 );
                 CREATE INDEX IF NOT EXISTS idx_runs_created_at ON runs(created_at);
+                CREATE INDEX IF NOT EXISTS idx_run_events_run_id ON run_events(run_id, sequence);
             """)
             run_columns = {row["name"] for row in db.execute("PRAGMA table_info(runs)").fetchall()}
             if "story_background" not in run_columns:

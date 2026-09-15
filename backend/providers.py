@@ -25,12 +25,16 @@ class LLMProvider(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage]) -> str:
+    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage], *, model: str | None = None) -> str:
         raise NotImplementedError
 
 
 class SoCLaaSProvider(LLMProvider):
     name = "soclaas"
+
+    # Group replies stay short enough to read in sequence; a 1:1 answer may run longer.
+    GROUP_REPLY_TOKENS = 600
+    DIRECT_REPLY_TOKENS = 700
 
     def __init__(self, settings: Settings, tools: ToolRegistry):
         if not settings.soclaas_api_key:
@@ -38,6 +42,10 @@ class SoCLaaSProvider(LLMProvider):
         self.settings = settings
         self.tools = tools
         self.model = settings.soclaas_model
+
+    @property
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.settings.soclaas_api_key}", "Content-Type": "application/json"}
 
     async def list_models(self) -> list[dict[str, Any]]:
         async with httpx.AsyncClient(timeout=self.settings.request_timeout_seconds) as client:
@@ -48,43 +56,47 @@ class SoCLaaSProvider(LLMProvider):
             self._raise(response)
             return response.json().get("data", [])
 
+    async def _complete(self, messages: list[dict[str, str]], *, model: str | None, temperature: float, max_tokens: int) -> str:
+        payload = {
+            "model": model or self.model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self.settings.request_timeout_seconds) as client:
+                response = await client.post(
+                    f"{self.settings.soclaas_base_url}/chat/completions",
+                    headers=self._headers,
+                    content=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                )
+                self._raise(response)
+                data = response.json()
+        except httpx.TimeoutException as exc:
+            raise ProviderError(f"SoC LaaS 在 {self.settings.request_timeout_seconds:g} 秒内没有响应") from exc
+        except httpx.HTTPError as exc:
+            raise ProviderError(f"无法连接 SoC LaaS：{exc}") from exc
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError("SoC LaaS returned an unexpected response shape") from exc
+        if not isinstance(content, str):
+            raise ProviderError("SoC LaaS returned an unexpected response shape")
+        return content.strip()
+
     async def generate(self, agent: AgentConfig, background: str, prompt: str, transcript: list[dict[str, str]], *, model: str | None = None) -> str:
         messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt(agent, background, self.tools)}]
         if transcript:
             context = "\n".join(f"{item['name']}：{item['content']}" for item in transcript[-30:])
             messages.append({"role": "user", "content": f"此前的连续对话（包括用户与其他 Agent）：\n{context}"})
         messages.append({"role": "user", "content": prompt})
-        payload = {"model": model or self.model, "messages": messages, "temperature": 0.75, "max_tokens": 600}
-        async with httpx.AsyncClient(timeout=self.settings.request_timeout_seconds) as client:
-            response = await client.post(
-                f"{self.settings.soclaas_base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {self.settings.soclaas_api_key}", "Content-Type": "application/json"},
-                content=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            )
-            self._raise(response)
-            data = response.json()
-        try:
-            return data["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError, AttributeError) as exc:
-            raise ProviderError("SoC LaaS returned an unexpected response shape") from exc
+        return await self._complete(messages, model=model, temperature=0.75, max_tokens=self.GROUP_REPLY_TOKENS)
 
-    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage]) -> str:
+    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage], *, model: str | None = None) -> str:
         messages: list[dict[str, str]] = [{"role": "system", "content": direct_chat_system_prompt(agent, self.tools)}]
         messages.extend({"role": item.role, "content": item.content} for item in history[-20:])
         messages.append({"role": "user", "content": message})
-        payload = {"model": self.model, "messages": messages, "temperature": 0.8, "max_tokens": 700}
-        async with httpx.AsyncClient(timeout=self.settings.request_timeout_seconds) as client:
-            response = await client.post(
-                f"{self.settings.soclaas_base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {self.settings.soclaas_api_key}", "Content-Type": "application/json"},
-                content=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            )
-            self._raise(response)
-            data = response.json()
-        try:
-            return data["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError, AttributeError) as exc:
-            raise ProviderError("SoC LaaS returned an unexpected response shape") from exc
+        return await self._complete(messages, model=model, temperature=0.8, max_tokens=self.DIRECT_REPLY_TOKENS)
 
     @staticmethod
     def _raise(response: httpx.Response) -> None:
@@ -116,7 +128,7 @@ class LocalDemoProvider(LLMProvider):
             f"再明确证据、负责人和下一步。我的原则是：{agent.worldview}"
         )
 
-    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage]) -> str:
+    async def direct_chat(self, agent: AgentConfig, message: str, history: list[ChatMessage], *, model: str | None = None) -> str:
         context = f"你刚才提到“{history[-1].content[:36]}”，" if history else ""
         trait = agent.traits[0] if agent.traits else "审慎"
         return (

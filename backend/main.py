@@ -21,6 +21,7 @@ def create_app(runtime: Runtime | None = None) -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origin_regex=r"http://[A-Za-z0-9._\-]+:3000",
         allow_credentials=False,
         allow_methods=["GET", "PUT", "POST", "DELETE"],
         allow_headers=["Content-Type"],
