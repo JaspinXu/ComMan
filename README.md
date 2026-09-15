@@ -23,6 +23,8 @@ ComMan combines **common** and **man**: a common world, distinct personalities, 
 - **Shared conversations:** define a story background and ask the group a question; agents respond in order with access to earlier contributions.
 - **One-to-one chat:** explore an individual character's perspective in a dedicated dialog.
 - **Inspectable configuration:** view and copy the JSON behind each character, including its tool permissions.
+- **Selectable model:** choose any model the provider exposes; the choice applies to both group runs and one-to-one chat, and is recorded with the run.
+- **Light and dark appearance:** the theme is applied before first paint and remembered across reloads.
 - **Persistent run history:** inspect group prompts, backgrounds, provider/model metadata, agent replies, errors, and completion status in SQLite-backed records.
 - **Progressive responses:** receive each completed agent reply through an NDJSON event stream, with explicit failure and interruption handling.
 - **Optional portraits:** start with bundled/default images, then generate portraits from the character configuration when an image provider is configured.
@@ -149,7 +151,7 @@ In PowerShell, use `Copy-Item .env.example .env`. Edit the file locally and rest
 
 The bundled endpoint targets SoC LaaS. Use your own compatible base URL, API key, and accessible model if you do not have access to that service. A configured live provider reports failures rather than silently replacing its responses with the demo engine.
 
-The run API also accepts an optional `model` field. That selection is sent to the provider and stored with the run; offline mode accepts only its own demo model.
+Both the run API and the one-to-one chat API accept an optional `model` field. That selection is sent to the provider and, for group runs, stored with the run. Offline mode accepts only its own demo model and rejects any other value rather than ignoring it.
 
 ## Persistence and tool scope
 
@@ -204,8 +206,14 @@ Interactive request and response schemas are available at [`/docs`](http://127.0
 
 ```text
 app/
-  page.tsx                  Workspace state and interaction orchestration
-  studio/                   API client, domain types, defaults, and UI components
+  page.tsx                  Composes the studio from its hooks and components
+  globals.css               Design tokens, light/dark themes, and studio layout
+  studio/
+    hooks.ts                Workspace, run, chat, and archive state
+    api.ts                  REST and NDJSON client
+    types.ts                Shared domain types
+    defaults.ts             Seed characters and fallback values
+    components/             Rail, gallery, inspector, composer, archive, dialogs
 backend/
   api.py                    HTTP routes and streamed responses
   config.py                 Environment settings and storage-path compatibility
