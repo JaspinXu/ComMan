@@ -1,15 +1,18 @@
-import type { Agent } from "../types";
+import { memo } from "react";
+import styles from "../styles/agent-rail.module.css";
+import controls from "../styles/controls.module.css";
+import type { AgentIdentity } from "../types";
 
 type Props = {
-  agents: Agent[];
+  agents: AgentIdentity[];
   selectedId: string;
   speakingId?: string;
   onSelect: (agentId: string) => void;
   onCreate: () => void;
 };
 
-export function AgentRail({ agents, selectedId, speakingId, onSelect, onCreate }: Props) {
-  return <aside className="rail">
+export const AgentRail = memo(function AgentRail({ agents, selectedId, speakingId, onSelect, onCreate }: Props) {
+  return <aside className={`rail ${styles.scope} ${controls.scope}`}>
     <div className="rail-head">
       <span>你的成员</span>
       <b>{agents.length}</b>
@@ -30,4 +33,4 @@ export function AgentRail({ agents, selectedId, speakingId, onSelect, onCreate }
     </button>)}</div>
     <button type="button" className="cast-add" onClick={onCreate}>添加新人物</button>
   </aside>;
-}
+});

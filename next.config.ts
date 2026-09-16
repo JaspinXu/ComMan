@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Loaded by vinext's loadNextConfig; keep this for supported Next-compatible options.
 };
 
 export default nextConfig;

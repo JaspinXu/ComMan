@@ -49,3 +49,9 @@ yarn-error.log*
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Local editor settings and browser-test reports
+/.vscode/settings.json
+/output/
+/playwright-report/
+/test-results/

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "current_time",
+    "label": "Current Time",
+    "description": "返回当前 UTC 时间。",
+    "uri": "mcp://local/current_time"
+  },
+  {
+    "id": "calculator",
+    "label": "Calculator",
+    "description": "计算只包含数字和基础运算符的表达式。",
+    "uri": "mcp://local/calculator"
+  },
+  {
+    "id": "memory",
+    "label": "Memory",
+    "description": "声明该 Agent 可以读写项目持久化记忆。",
+    "uri": "mcp://local/memory"
+  }
+]

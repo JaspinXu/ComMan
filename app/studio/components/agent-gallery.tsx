@@ -1,11 +1,14 @@
+import { memo } from "react";
+import styles from "../styles/agent-gallery.module.css";
+import controls from "../styles/controls.module.css";
 import type { CSSProperties } from "react";
-import Image from "next/image";
-import { portraitSource } from "../api";
-import type { Agent, Health } from "../types";
+import { AgentPortrait } from "./ui/agent-portrait";
+import limits from "../config/limits";
+import type { AgentIdentity, Health } from "../types";
 
 type Props = {
   groupName: string;
-  agents: Agent[];
+  agents: AgentIdentity[];
   selectedId: string;
   health: Health | null;
   speakingId?: string;
@@ -18,17 +21,17 @@ type Props = {
   onCreate: () => void;
 };
 
-export function CastStrip({
+export const CastStrip = memo(function CastStrip({
   groupName, agents, selectedId, health, speakingId, generatingPortraits, portraitErrors,
   onGroupNameChange, onGroupNameCommit, onSelect, onChat, onCreate,
 }: Props) {
-  return <div className="cast">
+  return <div className={`cast ${styles.scope} ${controls.scope}`}>
     <div className="stage-head">
       <input
         className="group-name-input"
         aria-label="团体名称"
         value={groupName}
-        maxLength={80}
+        maxLength={limits.agent.nameMax}
         onChange={(event) => onGroupNameChange(event.target.value)}
         onBlur={onGroupNameCommit}
         onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
@@ -40,7 +43,6 @@ export function CastStrip({
     </div>
 
     <ul className="cast-strip">{agents.map((agent) => {
-      const portrait = portraitSource(agent);
       const generating = generatingPortraits.includes(agent.id);
       return <li
         key={agent.id}
@@ -48,12 +50,7 @@ export function CastStrip({
         style={{ "--agent": agent.color } as CSSProperties}
       >
         <button type="button" className="cast-portrait" onClick={() => onSelect(agent.id)} aria-label={`编辑 ${agent.name} 的人物配置`}>
-          {portrait
-            ? <Image src={portrait} alt={`${agent.name}，${agent.role}`} width={1024} height={1280} unoptimized />
-            : <span className="portrait-pending">
-              <b>{generating ? "生成中" : agent.initials}</b>
-              <small>{portraitErrors[agent.id] || "尚未生成形象"}</small>
-            </span>}
+          <AgentPortrait agent={agent} alt={`${agent.name}，${agent.role}`} width={1024} height={1280} sizes="176px" fallback={<span className="portrait-pending"><b>{generating ? "生成中" : agent.initials}</b><small>{portraitErrors[agent.id] || "尚未生成形象"}</small></span>} />
         </button>
         <div className="cast-caption">
           <span>
@@ -71,4 +68,4 @@ export function CastStrip({
       </button>
     </li></ul>
   </div>;
-}
+});

@@ -19,12 +19,17 @@ if ($envName -and -not (Get-Command conda -ErrorAction SilentlyContinue)) {
 Push-Location $projectRoot
 try {
   Write-Host "Verifying full stack (Conda override: $envName)" -ForegroundColor Cyan
+  Invoke-InProjectEnvironment @("python", "-m", "pip", "install", "-r", "backend/requirements-dev.txt")
   Invoke-InProjectEnvironment @("python", "-c", "import sys, fastapi, uvicorn, httpx, pydantic; print('Python:', sys.version.split()[0], '|', sys.executable)")
   Invoke-InProjectEnvironment @("python", "-m", "unittest", "discover", "-s", "backend/tests", "-v")
+  Invoke-InProjectEnvironment @("python", "-m", "ruff", "check", "backend")
+  Invoke-InProjectEnvironment @("python", "-m", "mypy")
+  Invoke-InProjectEnvironment @("lint-imports")
   Invoke-InProjectEnvironment @("node", "--version")
   Invoke-InProjectEnvironment @("npm", "--version")
   Invoke-InProjectEnvironment @("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund")
   Invoke-InProjectEnvironment @("npm", "run", "verify")
+  Invoke-InProjectEnvironment @("npm", "run", "test:contract")
   Write-Host "Full-stack local verification passed." -ForegroundColor Green
 }
 finally { Pop-Location }

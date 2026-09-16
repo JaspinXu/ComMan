@@ -1,0 +1,15 @@
+Use case: photorealistic-natural
+Asset type: vertical portrait for an AI agent profile card
+Primary request: create a coherent portrait of 林溪, a 用户研究员, expressing the complete configured personality
+Subject identity: Chinese adult; role is 用户研究员; core traits are 、 严谨 
+Clothing and appearance: 
+Character direction: 
+Personality description: 
+User-defined characteristics: 名称: 内容
+第二行; : 仅内容; 仅名称: 
+Personality dimensions: autonomy 72/100, empathy 84/100, creativity 61/100, rigor 88/100
+Style/medium: premium contemporary editorial portrait photography, realistic skin and fabric texture
+Composition/framing: vertical 4:5 waist-up portrait, one person only, centered, natural eye contact
+Lighting/mood: personality-appropriate natural studio light
+Color palette: use #3155d9 as a restrained accent with warm neutral surroundings
+Constraints: faithfully synthesize every supplied characteristic; no text; no logo; no watermark; no UI frame

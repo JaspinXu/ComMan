@@ -1,0 +1,252 @@
+/* --- Ensemble: scene, transcript, composer ------------------------------ */
+
+:where(.scope):global(.ensemble), :where(.scope) :global(.ensemble) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px clamp(18px, 2.4vw, 32px) 18px;
+  gap: 12px;
+}
+
+:where(.scope):global(.scene), :where(.scope) :global(.scene) { flex: none; }
+
+:where(.scope):global(.scene > summary), :where(.scope) :global(.scene > summary) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.scene > summary::-webkit-details-marker), :where(.scope) :global(.scene > summary::-webkit-details-marker) { display: none; }
+:where(.scope):global(.scene > summary::before), :where(.scope) :global(.scene > summary::before) {
+  content: "▸";
+  color: var(--muted);
+  font-size: var(--t-md);
+  transition: transform 0.15s ease;
+}
+:where(.scope):global(.scene[open] > summary::before), :where(.scope) :global(.scene[open] > summary::before) { transform: rotate(90deg); }
+:where(.scope):global(.scene-summary), :where(.scope) :global(.scene-summary) { color: var(--ink); font-weight: 600; white-space: nowrap; }
+
+/* Closed, the scene still shows what the group is currently standing in. */
+:where(.scope):global(.scene-preview), :where(.scope) :global(.scene-preview) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--voice);
+}
+:where(.scope):global(.scene[open] .scene-preview), :where(.scope) :global(.scene[open] .scene-preview) { display: none; }
+
+:where(.scope):global(.rule-chip), :where(.scope) :global(.rule-chip) {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+:where(.scope):global(.scene-field), :where(.scope) :global(.scene-field) { display: block; margin-top: 10px; }
+:where(.scope):global(.scene-field > span), :where(.scope) :global(.scene-field > span) {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.scene-field textarea), :where(.scope) :global(.scene-field textarea) {
+  width: 100%;
+  min-height: 62px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.75;
+  outline: 0;
+}
+:where(.scope):global(.scene-field textarea:focus), :where(.scope) :global(.scene-field textarea:focus) { border-color: var(--live); }
+:where(.scope):global(.scene-field small), :where(.scope) :global(.scene-field small) {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: 1.55;
+}
+
+:where(.scope):global(.transcript), :where(.scope) :global(.transcript) {
+  flex: 1;
+  min-height: clamp(96px, 14vh, 220px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-sunk);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+:where(.scope):global(.transcript-empty), :where(.scope) :global(.transcript-empty) {
+  margin: auto;
+  max-width: 44ch;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.8;
+}
+
+:where(.scope):global(.turn), :where(.scope) :global(.turn) {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  animation: turn-in 0.28s ease-out;
+}
+
+@keyframes turn-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+:where(.scope):global(.turn-avatar), :where(.scope) :global(.turn-avatar) {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--agent, var(--muted));
+  color: #fff;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+:where(.scope):global(.turn-body), :where(.scope) :global(.turn-body) { min-width: 0; }
+:where(.scope):global(.turn-body > small), :where(.scope) :global(.turn-body > small) {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.turn-body p), :where(.scope) :global(.turn-body p) {
+  max-width: 68ch;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.8;
+}
+
+:where(.scope):global(.turn.user), :where(.scope) :global(.turn.user) { grid-template-columns: minmax(0, 1fr) 28px; }
+:where(.scope):global(.turn.user .turn-avatar), :where(.scope) :global(.turn.user .turn-avatar) { order: 2; background: var(--ink); }
+:where(.scope):global(.turn.user .turn-body), :where(.scope) :global(.turn.user .turn-body) { order: 1; justify-self: end; max-width: 68ch; }
+:where(.scope):global(.turn.user .turn-body > small), :where(.scope) :global(.turn.user .turn-body > small) { text-align: right; }
+:where(.scope):global(.turn.user .turn-body p), :where(.scope) :global(.turn.user .turn-body p) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  line-height: 1.7;
+}
+
+:where(.scope):global(.turn.system .turn-avatar), :where(.scope) :global(.turn.system .turn-avatar) { background: var(--danger); }
+:where(.scope):global(.turn.system .turn-body p), :where(.scope) :global(.turn.system .turn-body p) {
+  background: var(--danger-wash);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+}
+
+:where(.scope):global(.waiting), :where(.scope) :global(.waiting) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 38px;
+  color: var(--live);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.waiting-dots), :where(.scope) :global(.waiting-dots) { display: inline-flex; gap: 3px; }
+:where(.scope):global(.waiting-dots i), :where(.scope) :global(.waiting-dots i) {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: waiting 1.2s infinite ease-in-out;
+}
+:where(.scope):global(.waiting-dots i:nth-child(2)), :where(.scope) :global(.waiting-dots i:nth-child(2)) { animation-delay: 0.15s; }
+:where(.scope):global(.waiting-dots i:nth-child(3)), :where(.scope) :global(.waiting-dots i:nth-child(3)) { animation-delay: 0.3s; }
+
+@keyframes waiting {
+  0%, 70%, 100% { opacity: 0.25; transform: translateY(0); }
+  35% { opacity: 1; transform: translateY(-3px); }
+}
+
+:where(.scope):global(.composer), :where(.scope) :global(.composer) {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  gap: 10px;
+}
+:where(.scope):global(.composer textarea), :where(.scope) :global(.composer textarea) {
+  min-height: 84px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  outline: 0;
+}
+:where(.scope):global(.composer textarea:focus), :where(.scope) :global(.composer textarea:focus) { border-color: var(--live); }
+
+:where(.scope):global(.composer-side), :where(.scope) :global(.composer-side) { display: flex; flex-direction: column; gap: 7px; }
+
+:where(.scope):global(.model-select), :where(.scope) :global(.model-select) { display: flex; flex-direction: column; gap: 3px; }
+:where(.scope):global(.model-select span), :where(.scope) :global(.model-select span) { color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.model-select select), :where(.scope) :global(.model-select select) {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-xs);
+  font-family: var(--mono);
+}
+:where(.scope):global(.model-select select:disabled), :where(.scope) :global(.model-select select:disabled) { opacity: 0.55; }
+
+:where(.scope):global(.ask-button), :where(.scope) :global(.ask-button) {
+  border: 1px solid var(--ink);
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px;
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+:where(.scope):global(.ask-button:not(:disabled):hover), :where(.scope) :global(.ask-button:not(:disabled):hover) { background: var(--ink-soft); }
+:where(.scope):global(.ask-button:disabled), :where(.scope) :global(.ask-button:disabled) { opacity: 0.35; }
+
+:where(.scope):global(.stop-button), :where(.scope) :global(.stop-button) {
+  border: 1px solid var(--live-edge);
+  border-radius: var(--r-control);
+  background: var(--live-wash);
+  color: var(--live);
+  padding: 10px;
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+
+
+@media (max-width: 880px) { :where(.scope):global(.transcript), :where(.scope) :global(.transcript) { min-height: 300px; max-height: 60vh; } :where(.scope):global(.composer), :where(.scope) :global(.composer) { grid-template-columns: minmax(0, 1fr); } :where(.scope):global(.composer-side), :where(.scope) :global(.composer-side) { flex-direction: row; align-items: flex-end; } :where(.scope):global(.composer-side .model-select), :where(.scope) :global(.composer-side .model-select) { flex: 1; } }

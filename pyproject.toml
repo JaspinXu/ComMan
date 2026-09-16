@@ -1,0 +1,40 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/{config,models,repository,providers,orchestrator,tools,imagegen,prompts,seed,main}.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["backend/domain", "backend/application"]
+strict = true
+follow_imports = "silent"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+
+[tool.importlinter]
+root_package = "backend"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain cannot import outer implementation layers"
+type = "forbidden"
+source_modules = ["backend.domain"]
+forbidden_modules = ["backend.api", "backend.application", "backend.infrastructure", "backend.runtime", "fastapi", "httpx", "sqlite3"]
+
+[[tool.importlinter.contracts]]
+name = "Application depends on ports, never concrete adapters or transports"
+type = "forbidden"
+source_modules = ["backend.application"]
+forbidden_modules = ["backend.api", "backend.infrastructure", "backend.runtime", "fastapi", "httpx", "sqlite3"]
+
+[[tool.importlinter.contracts]]
+name = "Ports cannot import implementations"
+type = "forbidden"
+source_modules = ["backend.ports"]
+forbidden_modules = ["backend.api", "backend.application", "backend.infrastructure", "backend.runtime", "fastapi", "httpx", "sqlite3"]

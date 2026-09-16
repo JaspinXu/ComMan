@@ -1,0 +1,5 @@
+-r requirements-test.txt
+ruff>=0.12,<1
+mypy>=1.16,<2
+pytest>=8,<10
+import-linter>=2.3,<3

@@ -1,0 +1,12 @@
+/* --- Workspace ---------------------------------------------------------- */
+
+:where(.scope):global(.workspace), :where(.scope) :global(.workspace) {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--sheet-w);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+
+@media (max-width: 880px) { :where(.scope):global(.workspace), :where(.scope) :global(.workspace) { display: block; height: auto; grid-template-rows: none; } }

@@ -1,9 +1,13 @@
 "use client";
+import styles from "../styles/top-bar.module.css";
+import controls from "../styles/controls.module.css";
 
+import { apiDocsUrl } from "../config/env";
 import { useThemeToggle } from "../hooks";
-import type { Health, SaveState, StudioView } from "../types";
+import type { Connection, Health, SaveState, StudioView } from "../types";
 
 type Props = {
+  connection?: Connection | null;
   health: Health | null;
   activeView: StudioView;
   saveState: SaveState;
@@ -17,9 +21,9 @@ const saveLabels: Record<SaveState, string> = {
   error: "保存失败，改动仍在本页",
 };
 
-export function TopBar({ health, activeView, saveState, onViewChange }: Props) {
+export function TopBar({ health, activeView, saveState, onViewChange, connection }: Props) {
   const toggleTheme = useThemeToggle();
-  return <header className="topbar">
+  return <header className={`topbar ${styles.scope} ${controls.scope}`}>
     <div className="brand">
       <span className="brand-mark" aria-hidden="true" />
       <span className="brand-name">ComMan</span>
@@ -31,6 +35,7 @@ export function TopBar({ health, activeView, saveState, onViewChange }: Props) {
     </nav>
 
     <div className="top-actions">
+      {connection && connection !== "online" && <span className="connection-warning" role="status">{connection === "offline" ? "后端连接不可用，正在显示本地配置" : "部分数据未能读取，正在显示可用配置"}</span>}
       {saveState !== "idle" && <span className={`save-state ${saveState}`} role="status">{saveLabels[saveState]}</span>}
       <span className={`provider-pill ${health ? "online" : "offline"}`}>
         <i aria-hidden="true" />
@@ -41,7 +46,7 @@ export function TopBar({ health, activeView, saveState, onViewChange }: Props) {
         <span className="theme-glyph light" aria-hidden="true">☾</span>
         <span className="theme-glyph dark" aria-hidden="true">☀</span>
       </button>
-      <a className="api-link" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">API</a>
+      <a className="api-link" href={apiDocsUrl()} target="_blank" rel="noreferrer">API</a>
     </div>
   </header>;
 }

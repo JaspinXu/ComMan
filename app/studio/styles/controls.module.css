@@ -1,0 +1,75 @@
+/* Shared control shapes, so a button's meaning is legible from its weight. */
+
+:where(.scope):global(.solid-button), :where(.scope) :global(.solid-button) {
+  border: 1px solid var(--ink);
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 9px 14px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+:where(.scope):global(.solid-button:not(:disabled):hover), :where(.scope) :global(.solid-button:not(:disabled):hover) { background: var(--ink-soft); border-color: var(--ink-soft); }
+:where(.scope):global(.solid-button:disabled), :where(.scope) :global(.solid-button:disabled) { opacity: 0.4; }
+
+:where(.scope):global(.ghost-button), :where(.scope) :global(.ghost-button) {
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.ghost-button:not(:disabled):hover), :where(.scope) :global(.ghost-button:not(:disabled):hover) { border-color: var(--line-strong); color: var(--ink); }
+:where(.scope):global(.ghost-button:disabled), :where(.scope) :global(.ghost-button:disabled) { opacity: 0.4; }
+
+:where(.scope):global(.danger-button), :where(.scope) :global(.danger-button) {
+  border: 1px solid var(--danger);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--danger);
+  padding: 9px 14px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+:where(.scope):global(.danger-button:not(:disabled):hover), :where(.scope) :global(.danger-button:not(:disabled):hover) { background: var(--danger); color: var(--surface); }
+:where(.scope):global(.danger-button:disabled), :where(.scope) :global(.danger-button:disabled) { opacity: 0.45; }
+
+:where(.scope):global(.icon-close), :where(.scope) :global(.icon-close) {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--t-lg);
+  line-height: 1;
+}
+:where(.scope):global(.icon-close:hover), :where(.scope) :global(.icon-close:hover) { color: var(--ink); border-color: var(--line-strong); }
+
+
+:where(.scope):global(.field), :where(.scope) :global(.field) { display: flex; flex-direction: column; gap: 5px; }
+:where(.scope):global(.field > span), :where(.scope) :global(.field > span) { color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.field input),
+:where(.scope) :global(.field input),
+:where(.scope):global(.field textarea),
+:where(.scope) :global(.field textarea) {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  resize: vertical;
+  outline: 0;
+}
+:where(.scope):global(.field textarea), :where(.scope) :global(.field textarea) { min-height: 64px; }
+:where(.scope):global(.field textarea.tall), :where(.scope) :global(.field textarea.tall) { min-height: 108px; }
+:where(.scope):global(.field input:focus),
+:where(.scope) :global(.field input:focus),
+:where(.scope):global(.field textarea:focus),
+:where(.scope) :global(.field textarea:focus) { border-color: var(--live); }
+
+

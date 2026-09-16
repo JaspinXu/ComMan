@@ -1,0 +1,196 @@
+/* --- Dialogs ------------------------------------------------------------ */
+
+:where(.scope):global(.overlay), :where(.scope) :global(.overlay) {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(12 15 16 / 55%);
+  backdrop-filter: blur(6px);
+}
+
+/* Sits behind the panel so a click outside dismisses it. */
+:where(.scope):global(.overlay-dismiss), :where(.scope) :global(.overlay-dismiss) {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+
+:where(.scope):global(.dialog), :where(.scope) :global(.dialog) {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-pop);
+}
+
+:where(.scope):global(.dialog-head), :where(.scope) :global(.dialog-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.scope):global(.dialog-head h2), :where(.scope) :global(.dialog-head h2) { font-size: var(--t-xl); }
+:where(.scope):global(.dialog-intro), :where(.scope) :global(.dialog-intro) {
+  padding: 12px 20px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.7;
+}
+
+:where(.scope):global(.create-dialog), :where(.scope) :global(.create-dialog) { width: min(480px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+:where(.scope):global(.dialog-form), :where(.scope) :global(.dialog-form) { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+:where(.scope):global(.field-row), :where(.scope) :global(.field-row) { display: grid; grid-template-columns: minmax(0, 1fr) 86px; gap: 10px; }
+:where(.scope):global(.field.initials input), :where(.scope) :global(.field.initials input) { text-align: center; font-size: var(--t-md); font-weight: 600; }
+
+:where(.scope):global(.color-field .color-row), :where(.scope) :global(.color-field .color-row) { display: grid; grid-template-columns: 1fr 34px auto; gap: 10px; align-items: center; }
+:where(.scope):global(.color-field input[type="color"]), :where(.scope) :global(.color-field input[type="color"]) {
+  width: 100%;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+:where(.scope):global(.color-field b), :where(.scope) :global(.color-field b) {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: var(--t-base);
+}
+:where(.scope):global(.color-field code), :where(.scope) :global(.color-field code) { color: var(--muted); font-family: var(--mono); font-size: var(--t-xs); }
+
+:where(.scope):global(.form-error), :where(.scope) :global(.form-error) {
+  padding: 9px 11px;
+  border-left: 2px solid var(--danger);
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+:where(.scope):global(.dialog-actions), :where(.scope) :global(.dialog-actions) { display: flex; justify-content: flex-end; gap: 8px; }
+:where(.scope):global(.dialog-actions > button:not(.solid-button):not(.danger-button)), :where(.scope) :global(.dialog-actions > button:not(.solid-button):not(.danger-button)) {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 9px 14px;
+  font-size: var(--t-sm);
+}
+
+:where(.scope):global(.confirm-dialog), :where(.scope) :global(.confirm-dialog) { width: min(400px, 100%); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+:where(.scope):global(.confirm-dialog h2), :where(.scope) :global(.confirm-dialog h2) { font-size: var(--t-lg); }
+:where(.scope):global(.confirm-dialog p), :where(.scope) :global(.confirm-dialog p) { color: var(--muted); font-size: var(--t-sm); line-height: 1.7; }
+:where(.scope):global(.confirm-dialog .dialog-actions), :where(.scope) :global(.confirm-dialog .dialog-actions) { margin-top: 6px; }
+
+/* One-to-one conversation */
+
+:where(.scope):global(.chat-dialog), :where(.scope) :global(.chat-dialog) {
+  width: min(680px, 100%);
+  height: min(740px, calc(100vh - 40px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+:where(.scope):global(.chat-head), :where(.scope) :global(.chat-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.scope):global(.chat-head > div), :where(.scope) :global(.chat-head > div) { display: flex; align-items: center; gap: 12px; }
+:where(.scope):global(.chat-head h2), :where(.scope) :global(.chat-head h2) { font-size: var(--t-lg); }
+:where(.scope):global(.chat-head p), :where(.scope) :global(.chat-head p) { color: var(--muted); font-size: var(--t-sm); }
+:where(.scope):global(.chat-portrait), :where(.scope) :global(.chat-portrait) {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  color: #fff;
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+:where(.scope):global(.chat-stream), :where(.scope) :global(.chat-stream) {
+  overflow: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface-sunk);
+}
+:where(.scope):global(.chat-empty), :where(.scope) :global(.chat-empty) { margin: auto; max-width: 42ch; text-align: center; }
+:where(.scope):global(.chat-empty b), :where(.scope) :global(.chat-empty b) { display: block; font-size: var(--t-xl); font-weight: 600; }
+:where(.scope):global(.chat-empty p), :where(.scope) :global(.chat-empty p) {
+  margin: 8px 0;
+  color: var(--ink-soft);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.85;
+}
+:where(.scope):global(.chat-empty span), :where(.scope) :global(.chat-empty span) { color: var(--muted); font-size: var(--t-sm); }
+
+:where(.scope):global(.bubble), :where(.scope) :global(.bubble) { max-width: 76%; }
+:where(.scope):global(.bubble small), :where(.scope) :global(.bubble small) { display: block; margin-bottom: 4px; color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.bubble p), :where(.scope) :global(.bubble p) {
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.8;
+}
+:where(.scope):global(.bubble.user), :where(.scope) :global(.bubble.user) { align-self: flex-end; }
+:where(.scope):global(.bubble.user small), :where(.scope) :global(.bubble.user small) { text-align: right; }
+:where(.scope):global(.bubble.user p), :where(.scope) :global(.bubble.user p) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  line-height: 1.7;
+}
+:where(.scope):global(.bubble.pending), :where(.scope) :global(.bubble.pending) { opacity: 0.6; }
+
+:where(.scope):global(.chat-composer), :where(.scope) :global(.chat-composer) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+:where(.scope):global(.chat-composer textarea), :where(.scope) :global(.chat-composer textarea) {
+  min-height: 62px;
+  max-height: 140px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  outline: 0;
+}
+:where(.scope):global(.chat-composer textarea:focus), :where(.scope) :global(.chat-composer textarea:focus) { border-color: var(--live); }
+
+
+@media (max-width: 880px) { :where(.scope):global(.overlay), :where(.scope) :global(.overlay) { padding: 0; } :where(.scope):global(.chat-dialog), :where(.scope) :global(.chat-dialog) { width: 100%; height: 100vh; border: 0; border-radius: 0; } }

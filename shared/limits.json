@@ -1,0 +1,35 @@
+{
+  "agent": {
+    "idMax": 64,
+    "nameMax": 80,
+    "roleMax": 120,
+    "initialsMax": 4,
+    "quoteMax": 1000,
+    "outfitMax": 1000,
+    "worldviewMax": 2000,
+    "traitsMax": 24,
+    "toolsMax": 32,
+    "customAttributesMax": 64,
+    "attributeNameMax": 80,
+    "attributeContentMax": 2000,
+    "portraitUrlMax": 1000,
+    "portraitPromptMax": 5000
+  },
+  "run": {
+    "agentIdsMax": 12,
+    "backgroundMax": 8000,
+    "promptMax": 4000,
+    "historyAcceptMax": 120,
+    "historyClientSend": 60,
+    "historyOrchestratorKeep": 60,
+    "historyProviderContext": 30,
+    "conversationMax": 200
+  },
+  "chat": {
+    "messageMax": 4000,
+    "historyAcceptMax": 30,
+    "historyClientSend": 20,
+    "historyProviderContext": 20
+  },
+  "runsListMax": 100
+}

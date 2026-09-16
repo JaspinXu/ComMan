@@ -165,16 +165,40 @@ Both the run API and the one-to-one chat API accept an optional `model` field. T
 | Automatic tool use | Tool permissions are described in prompts; the model does not execute tools during generation |
 | Memory and MCP | Run records provide history; dedicated memory retrieval and MCP transports are extension points, not implemented integrations |
 
-The current setup is a local development workspace. Its API has no user authentication, and the frontend/backend URLs and CORS configuration target local ports 3000 and 8000. Hosting the frontend Worker alone does not deploy the Python backend.
+Local defaults remain ports 3000 and 8000. For deployment, set `NEXT_PUBLIC_API_BASE` before building the frontend and configure backend `COMMAN_CORS_ORIGINS` (set `COMMAN_CORS_ORIGIN_REGEX=` to disable the local-host regex). Hosting the frontend Worker alone does not deploy the Python backend.
+
+Optional controls in `.env.example` include `COMMAN_API_TOKEN` for write requests, `COMMAN_RATE_LIMIT_PER_MINUTE`, `COMMAN_RUN_TIMEOUT`, and `COMMAN_RUN_RETENTION_DAYS`. These controls are disabled when unset. A matching `NEXT_PUBLIC_API_TOKEN` is embedded in the browser bundle: this is a personal-deployment gate, not multi-user authorization. Rate limits are process-local. Retention cleans completed old runs at startup and daily; active runs remain intact. Run-detail requests accept optional `after_sequence` and `limit`; omitting them preserves the complete event trace.
+
+Unsaved character edits use an API-scoped local draft journal and serialized writes, with best-effort keepalive on page exit. Successful bootstrap replays drafts only for existing characters. Clearing browser storage removes drafts; this is not a server backup. The visible conversation retains 200 messages; persisted group events remain accessible in the archive.
+
+Cloudflare deployments use the `IMAGES` binding for image transformations. Local development omits that binding because its simulator resets Worker startup on Windows. Without the binding, the image handler validates and serves the source without transformation. Core React, vinext, Vite, RSC, and Cloudflare packages are pinned together; upgrades must pass the build, SSR, unit, contract, and visual checks below.
 
 ## Verification
 
 ```bash
 npm run backend:test
 npm run verify
+npm run test:contract
+npm run test:e2e
 ```
 
-Backend regression coverage includes agent persistence, deletion, model selection, run completion/failure/cancellation, tool permissions, portrait configuration, and database-name compatibility. Frontend verification runs ESLint, TypeScript checks, API-stream tests, a production build, and server-rendered page checks. These checks use offline or mocked providers; they do not validate access to a live model service.
+Backend regression coverage includes agent persistence, deletion, model selection, run completion/failure/cancellation, tool permissions, portrait configuration, and database-name compatibility. Contract tests additionally freeze OpenAPI, NDJSON events, error responses, legacy database migration, and 15 complete persona prompts. Frontend verification runs ESLint architecture boundaries, TypeScript checks, API-stream and DOM/state tests, a production build, and server-rendered page checks. Playwright adds light/dark visual baselines and editing/chat/run/archive flows. Backend development checks also run `python -m ruff check backend`, `python -m mypy`, and `lint-imports`. Install Chromium with `npx playwright install chromium` before the first browser run. Run the build before a standalone TypeScript check because vinext generates route types. These checks use offline or mocked providers; they do not validate access to a live model service.
+
+For reproducible contract tests, use an isolated Python environment with the pinned test dependencies (OpenAPI output depends on FastAPI and Pydantic versions):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend/requirements-dev.txt
+npm run backend:test
+npm run verify
+npm run test:contract
+npm run test:e2e
+```
+
+On macOS/Linux, activate with `source .venv/bin/activate`. The snapshot test ignores only `info.version`; all other OpenAPI differences require review. After an intentional API change, export with `python -m scripts.export_openapi` and inspect the diff in `shared/openapi.snapshot.json`. Do not regenerate fixtures merely to make a refactor pass. Prompt fixtures and the stream golden file under `backend/tests/contract/golden/` were captured before the persona refactor; their bytes (including whitespace) are part of its regression contract.
+
+The deprecated `backend.prompts` and `backend.imagegen.portrait_prompt` imports remain supported and emit `DeprecationWarning`; new callers should use `backend.infrastructure.prompts`. The pinned Starlette version also emits an upstream TestClient/httpx deprecation warning; it does not indicate a failed test.
 
 For a complete Windows environment check and dependency install:
 
@@ -205,31 +229,31 @@ Interactive request and response schemas are available at [`/docs`](http://127.0
 ## Project structure
 
 ```text
-app/
-  page.tsx                  Composes the studio from its hooks and components
-  globals.css               Design tokens, light/dark themes, and studio layout
-  studio/
-    hooks.ts                Workspace, run, chat, and archive state
-    api.ts                  REST and NDJSON client
-    types.ts                Shared domain types
-    defaults.ts             Seed characters and fallback values
-    components/             Rail, gallery, inspector, composer, archive, dialogs
+app/studio/
+  contracts/                Runtime schemas and inferred types
+  config/                   Deployment settings and shared limits
+  lib/api/                  HTTP, NDJSON, and typed endpoint client
+  hooks/                    Focused state, persistence, run/chat/archive logic
+  state/                    Stable contexts and provider composition
+  features/                 Studio composition
+  components/               Presentation, inspector tabs, common UI primitives
+  styles/                   Scoped layout and feature CSS modules
 backend/
-  api.py                    HTTP routes and streamed responses
-  config.py                 Environment settings and storage-path compatibility
-  runtime.py                Provider, repository, and tool assembly
-  providers.py              Live and offline model adapters
-  orchestrator.py           Sequential group execution and run lifecycle
-  repository.py             SQLite configuration and run storage
-  prompts.py                Character and conversation prompt construction
-  imagegen.py               Optional portrait generation
-  tools.py                  Local tool registry and execution
-  tests/                    Backend regression tests
-public/                     Character images, favicon, and brand illustration
-scripts/                    Windows launch and verification helpers
-tests/                      API-client and rendered-page tests
-worker/                     Hosted frontend entry point
-data/                       Local database and generated portraits (Git-ignored)
+  domain/                   Models and persona facts
+  ports/                    Repository/provider/tool interfaces
+  application/              Agent, chat, run, portrait, and settings services
+  infrastructure/           SQLite, providers, tools, prompts, and image adapters
+  api/                      Small routers, middleware, error handlers
+  core/                     Settings, typed errors, structured logging
+  runtime.py                Dependency assembly and resource lifecycle
+  main.py                   ASGI application
+  tests/                    Regression, contract, and hardening tests
+shared/                     Seeds, limits, enums, tools, and OpenAPI snapshot
+tests/                      Unit/DOM, SSR, TypeScript contract, browser tests
+docs/                       Architecture decision and execution evidence
+scripts/                    Local launch, verification, and contract export
+worker/                     Hosted frontend and image-handler entry point
+data/                       Local database and portraits (Git-ignored)
 ```
 
 ## Naming and existing workspaces

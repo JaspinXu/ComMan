@@ -1,0 +1,91 @@
+/* --- Rail: the cast list ------------------------------------------------ */
+
+:where(.scope):global(.rail), :where(.scope) :global(.rail) {
+  border-right: 1px solid var(--line);
+  background: var(--surface-sunk);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: auto;
+}
+
+:where(.scope):global(.rail-head), :where(.scope) :global(.rail-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 10px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.rail-head b), :where(.scope) :global(.rail-head b) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+  color: var(--ink);
+  font-size: var(--t-xs);
+}
+
+:where(.scope):global(.cast-list), :where(.scope) :global(.cast-list) { display: flex; flex-direction: column; gap: 2px; }
+
+:where(.scope):global(.cast-member), :where(.scope) :global(.cast-member) {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  text-align: left;
+}
+:where(.scope):global(.cast-member:hover), :where(.scope) :global(.cast-member:hover) { background: var(--surface-raised); }
+:where(.scope):global(.cast-member.selected), :where(.scope) :global(.cast-member.selected) {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-card);
+}
+:where(.scope):global(.cast-member.speaking), :where(.scope) :global(.cast-member.speaking) { border-color: var(--live-edge); }
+
+:where(.scope):global(.cast-avatar), :where(.scope) :global(.cast-avatar) {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-control);
+  color: #fff;
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+
+:where(.scope):global(.cast-identity), :where(.scope) :global(.cast-identity) { display: flex; flex-direction: column; min-width: 0; }
+:where(.scope):global(.cast-identity strong), :where(.scope) :global(.cast-identity strong) { font-size: var(--t-base); font-weight: 600; }
+:where(.scope):global(.cast-identity small), :where(.scope) :global(.cast-identity small) {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.scope):global(.cast-live), :where(.scope) :global(.cast-live) {
+  grid-column: 1 / -1;
+  color: var(--live);
+  font-size: var(--t-xs);
+}
+
+:where(.scope):global(.cast-add), :where(.scope) :global(.cast-add) {
+  margin-top: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 10px;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.cast-add:hover), :where(.scope) :global(.cast-add:hover) { color: var(--ink); border-color: var(--ink-soft); }
+
+
+@media (max-width: 1040px) { :where(.scope):global(.rail), :where(.scope) :global(.rail) { padding: 14px 8px; } :where(.scope):global(.rail-head span), :where(.scope) :global(.rail-head span), :where(.scope):global(.cast-identity), :where(.scope) :global(.cast-identity), :where(.scope):global(.cast-live), :where(.scope) :global(.cast-live) { display: none; } :where(.scope):global(.cast-member), :where(.scope) :global(.cast-member) { grid-template-columns: 1fr; justify-items: center; } :where(.scope):global(.cast-add), :where(.scope) :global(.cast-add) { font-size: 0; padding: 9px; } :where(.scope):global(.cast-add::after), :where(.scope) :global(.cast-add::after) { content: "＋"; font-size: var(--t-lg); } }
+@media (max-width: 880px) { :where(.scope):global(.rail), :where(.scope) :global(.rail) { --rail-w: auto; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; } :where(.scope):global(.rail-head), :where(.scope) :global(.rail-head) { display: none; } :where(.scope):global(.cast-list), :where(.scope) :global(.cast-list) { flex-direction: row; } :where(.scope):global(.cast-add), :where(.scope) :global(.cast-add) { margin: 0; } }

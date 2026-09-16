@@ -27,6 +27,7 @@ class BackendTest(unittest.TestCase):
         self.repository.initialize()
 
     def tearDown(self) -> None:
+        self.repository.close()
         self.temp.cleanup()
 
     def test_seed_and_agent_persistence(self) -> None:
@@ -40,10 +41,15 @@ class BackendTest(unittest.TestCase):
 
     def test_new_agent_can_be_created_and_listed(self) -> None:
         source = self.repository.get_agent("linxi")
-        newcomer = source.model_copy(update={
-            "id": "newcomer", "name": "新成员", "english_name": "NEWCOMER",
-            "initials": "新", "role": "产品策略师",
-        })
+        newcomer = source.model_copy(
+            update={
+                "id": "newcomer",
+                "name": "新成员",
+                "english_name": "NEWCOMER",
+                "initials": "新",
+                "role": "产品策略师",
+            }
+        )
         self.repository.save_agent(newcomer)
         self.assertEqual(self.repository.get_agent("newcomer").name, "新成员")
         self.assertEqual(len(self.repository.list_agents()), 4)
@@ -56,7 +62,7 @@ class BackendTest(unittest.TestCase):
 
     def test_database_rename_preserves_existing_workspaces(self) -> None:
         root = Path(self.temp.name)
-        with patch("backend.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
+        with patch("backend.core.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
             self.assertEqual(Settings.from_env().database_path, root / "data/ComMan.db")
             legacy = root / "data/comman_agents.db"
             repository = Repository(legacy)
@@ -72,7 +78,7 @@ class BackendTest(unittest.TestCase):
 
     def test_database_environment_aliases_and_precedence(self) -> None:
         root = Path(self.temp.name)
-        with patch("backend.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
+        with patch("backend.core.config.PROJECT_ROOT", root), patch.dict(os.environ, {}, clear=True):
             os.environ["PERSONA_LAB_DB"] = "old.db"
             self.assertEqual(Settings.from_env().database_path, root / "old.db")
             os.environ["COMMAN_AGENTS_DB"] = "previous.db"
@@ -172,9 +178,13 @@ class BackendTest(unittest.TestCase):
 
         settings = Settings(
             database_path=Path(self.temp.name) / "provider.db",
-            soclaas_base_url="https://provider.example/v1", soclaas_api_key="test",
-            soclaas_model="default-model", request_timeout_seconds=5,
-            imagegen_base_url="", imagegen_api_key=None, imagegen_model="",
+            soclaas_base_url="https://provider.example/v1",
+            soclaas_api_key="test",
+            soclaas_model="default-model",
+            request_timeout_seconds=5,
+            imagegen_base_url="",
+            imagegen_api_key=None,
+            imagegen_model="",
             agent_image_path=Path(self.temp.name) / "images",
         )
         provider = SoCLaaSProvider(settings, ToolRegistry())
@@ -187,7 +197,8 @@ class BackendTest(unittest.TestCase):
             return [event async for event in Orchestrator(self.repository, provider).run(request)]
 
         import json
-        with patch("backend.providers.httpx.AsyncClient", return_value=client):
+
+        with patch("backend.infrastructure.llm.http.httpx.AsyncClient", return_value=client):
             events = asyncio.run(collect("selected-model"))
             self.assertEqual(json.loads(client.post.call_args.kwargs["content"])["model"], "selected-model")
             self.assertEqual(self.repository.get_run(events[0].run_id).model, "selected-model")
@@ -218,9 +229,7 @@ class BackendTest(unittest.TestCase):
                 await asyncio.Event().wait()
 
             provider.generate = slow_generate
-            stream = Orchestrator(self.repository, provider).run(
-                RunRequest(background="context", agent_ids=["linxi"])
-            )
+            stream = Orchestrator(self.repository, provider).run(RunRequest(background="context", agent_ids=["linxi"]))
             first = await anext(stream)
             task = asyncio.create_task(anext(stream))
             await started.wait()
@@ -247,7 +256,9 @@ class BackendTest(unittest.TestCase):
     def test_offline_model_override_is_rejected_without_creating_a_run(self) -> None:
         async def collect():
             request = RunRequest(background="context", agent_ids=["linxi"], model="live-model")
-            return [event async for event in Orchestrator(self.repository, LocalDemoProvider(ToolRegistry())).run(request)]
+            return [
+                event async for event in Orchestrator(self.repository, LocalDemoProvider(ToolRegistry())).run(request)
+            ]
 
         with self.assertRaisesRegex(ValueError, "offline provider"):
             asyncio.run(collect())
@@ -285,10 +296,14 @@ class BackendTest(unittest.TestCase):
 
             @staticmethod
             def json():
-                return {"data": [{
-                    "id": "qwen3.6:27b",
-                    "soclaas": {"capabilities": ["chat"]},
-                }]}
+                return {
+                    "data": [
+                        {
+                            "id": "qwen3.6:27b",
+                            "soclaas": {"capabilities": ["chat"]},
+                        }
+                    ]
+                }
 
         class FakeClient:
             async def get(self, *_args, **_kwargs):
@@ -301,7 +316,9 @@ class BackendTest(unittest.TestCase):
     def test_direct_chat_stays_in_character(self) -> None:
         agent = self.repository.get_agent("chengye")
         provider = LocalDemoProvider(ToolRegistry())
-        reply = asyncio.run(provider.direct_chat(agent, "这个方案可靠吗？", [ChatMessage(role="user", content="先看边界条件")]))
+        reply = asyncio.run(
+            provider.direct_chat(agent, "这个方案可靠吗？", [ChatMessage(role="user", content="先看边界条件")])
+        )
         self.assertIn(agent.role, reply)
         self.assertIn(agent.worldview, reply)
 

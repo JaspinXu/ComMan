@@ -1,0 +1,14 @@
+Use case: photorealistic-natural
+Asset type: vertical portrait for an AI agent profile card
+Primary request: create a coherent portrait of 程野, a 系统架构师, expressing the complete configured personality
+Subject identity: Chinese adult; role is 系统架构师; core traits are 系统性、可靠、长远思维
+Clothing and appearance: 石墨色工装衬衫、圆框眼镜、机械表
+Character direction: 所有抽象都应当经得起边界条件的追问，可靠性也是一种善意。
+Personality description: 我设计可扩展的系统，让复杂变得有序。
+User-defined characteristics: 风险偏好: 宁可降低速度，也不接受不可恢复的系统性风险。
+Personality dimensions: autonomy 86/100, empathy 46/100, creativity 68/100, rigor 94/100
+Style/medium: premium contemporary editorial portrait photography, realistic skin and fabric texture
+Composition/framing: vertical 4:5 waist-up portrait, one person only, centered, natural eye contact
+Lighting/mood: personality-appropriate natural studio light
+Color palette: use #24231f as a restrained accent with warm neutral surroundings
+Constraints: faithfully synthesize every supplied characteristic; no text; no logo; no watermark; no UI frame

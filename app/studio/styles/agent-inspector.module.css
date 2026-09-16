@@ -1,0 +1,306 @@
+/* --- Character sheet ---------------------------------------------------- */
+
+:where(.scope):global(.sheet), :where(.scope) :global(.sheet) {
+  border-left: 1px solid var(--line);
+  background: var(--surface-sunk);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.scope):global(.sheet-head), :where(.scope) :global(.sheet-head) {
+  flex: none;
+  height: var(--topbar-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.scope):global(.sheet-avatar), :where(.scope) :global(.sheet-avatar) {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+:where(.scope):global(.sheet-identity), :where(.scope) :global(.sheet-identity) { display: flex; flex-direction: column; min-width: 0; }
+:where(.scope):global(.sheet-identity strong), :where(.scope) :global(.sheet-identity strong) { font-size: var(--t-base); font-weight: 600; }
+:where(.scope):global(.sheet-identity small), :where(.scope) :global(.sheet-identity small) { color: var(--muted); font-size: var(--t-xs); }
+
+:where(.scope):global(.tabs), :where(.scope) :global(.tabs) {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+:where(.scope):global(.tabs button), :where(.scope) :global(.tabs button) {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 11px 0;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.tabs button:hover), :where(.scope) :global(.tabs button:hover) { color: var(--ink); }
+:where(.scope):global(.tabs button.active), :where(.scope) :global(.tabs button.active) { color: var(--ink); font-weight: 600; }
+:where(.scope):global(.tabs button.active::after), :where(.scope) :global(.tabs button.active::after) {
+  content: "";
+  position: absolute;
+  inset: auto 10px -1px;
+  height: 2px;
+  background: var(--live);
+}
+
+:where(.scope):global(.sheet-body), :where(.scope) :global(.sheet-body) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+:where(.scope):global(.sheet-portrait), :where(.scope) :global(.sheet-portrait) {
+  width: 100%;
+  height: 172px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-raised);
+  object-fit: cover;
+  object-position: center 20%;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+/* Custom attributes */
+
+:where(.scope):global(.attributes), :where(.scope) :global(.attributes) { display: flex; flex-direction: column; gap: 9px; }
+:where(.scope):global(.attributes-head), :where(.scope) :global(.attributes-head) { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+:where(.scope):global(.attributes-head span), :where(.scope) :global(.attributes-head span) { display: flex; flex-direction: column; gap: 2px; }
+:where(.scope):global(.attributes-head b), :where(.scope) :global(.attributes-head b) { font-size: var(--t-sm); font-weight: 600; }
+:where(.scope):global(.attributes-head small), :where(.scope) :global(.attributes-head small) { color: var(--muted); font-size: var(--t-xs); line-height: 1.45; }
+:where(.scope):global(.attributes-head em), :where(.scope) :global(.attributes-head em) { color: var(--muted); font-family: var(--mono); font-size: var(--t-xs); font-style: normal; }
+
+:where(.scope):global(.attribute-list), :where(.scope) :global(.attribute-list) { display: flex; flex-direction: column; gap: 6px; }
+:where(.scope):global(.attribute-row), :where(.scope) :global(.attribute-row) { display: grid; grid-template-columns: 92px minmax(0, 1fr) 26px; gap: 5px; }
+:where(.scope):global(.attribute-row input),
+:where(.scope) :global(.attribute-row input),
+:where(.scope):global(.attribute-row textarea),
+:where(.scope) :global(.attribute-row textarea),
+:where(.scope):global(.attribute-form input),
+:where(.scope) :global(.attribute-form input),
+:where(.scope):global(.attribute-form textarea),
+:where(.scope) :global(.attribute-form textarea) {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  resize: vertical;
+  outline: 0;
+}
+:where(.scope):global(.attribute-row textarea), :where(.scope) :global(.attribute-row textarea) { min-height: 52px; }
+:where(.scope):global(.attribute-row input:focus),
+:where(.scope) :global(.attribute-row input:focus),
+:where(.scope):global(.attribute-row textarea:focus),
+:where(.scope) :global(.attribute-row textarea:focus),
+:where(.scope):global(.attribute-form input:focus),
+:where(.scope) :global(.attribute-form input:focus),
+:where(.scope):global(.attribute-form textarea:focus),
+:where(.scope) :global(.attribute-form textarea:focus) { border-color: var(--live); }
+:where(.scope):global(.attribute-row button), :where(.scope) :global(.attribute-row button) {
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--muted);
+}
+:where(.scope):global(.attribute-row button:hover), :where(.scope) :global(.attribute-row button:hover) { border-color: var(--danger); color: var(--danger); }
+
+:where(.scope):global(.attribute-form), :where(.scope) :global(.attribute-form) {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 5px;
+  padding: 9px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-control);
+}
+:where(.scope):global(.attribute-form textarea), :where(.scope) :global(.attribute-form textarea) { min-height: 54px; }
+:where(.scope):global(.attribute-form button), :where(.scope) :global(.attribute-form button) {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 7px;
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.attribute-form button:not(:disabled):hover), :where(.scope) :global(.attribute-form button:not(:disabled):hover) { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+:where(.scope):global(.attribute-form button:disabled), :where(.scope) :global(.attribute-form button:disabled) { opacity: 0.35; }
+
+/* Notes that carry a consequence */
+
+:where(.scope):global(.panel-note), :where(.scope) :global(.panel-note) {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+:where(.scope):global(.panel-note b), :where(.scope) :global(.panel-note b) { display: block; font-size: var(--t-sm); font-weight: 600; }
+:where(.scope):global(.panel-note p), :where(.scope) :global(.panel-note p) { margin: 5px 0 10px; color: var(--muted); font-size: var(--t-xs); line-height: 1.6; }
+:where(.scope):global(.panel-note .solid-button),
+:where(.scope) :global(.panel-note .solid-button),
+:where(.scope):global(.panel-note .danger-button),
+:where(.scope) :global(.panel-note .danger-button) { width: 100%; }
+:where(.scope):global(.panel-note.danger), :where(.scope) :global(.panel-note.danger) { border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: var(--danger-wash); }
+:where(.scope):global(.panel-note.danger b), :where(.scope) :global(.panel-note.danger b) { color: var(--danger); }
+:where(.scope):global(.note-error), :where(.scope) :global(.note-error) { display: block; margin-top: 7px; color: var(--danger); font-size: var(--t-xs); line-height: 1.5; }
+
+/* Personality dimensions and traits */
+
+:where(.scope):global(.sliders), :where(.scope) :global(.sliders) { display: flex; flex-direction: column; gap: 12px; }
+:where(.scope):global(.slider > span), :where(.scope) :global(.slider > span) {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.slider > span b), :where(.scope) :global(.slider > span b) { font-family: var(--mono); font-weight: 600; }
+:where(.scope):global(.slider input), :where(.scope) :global(.slider input) { width: 100%; accent-color: var(--ink); }
+
+:where(.scope):global(.traits), :where(.scope) :global(.traits) { display: flex; flex-direction: column; gap: 8px; }
+:where(.scope):global(.traits > span), :where(.scope) :global(.traits > span) { color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.trait-chips), :where(.scope) :global(.trait-chips) { display: flex; flex-wrap: wrap; gap: 5px; }
+:where(.scope):global(.trait-chips button), :where(.scope) :global(.trait-chips button) {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  padding: 4px 10px;
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.trait-chips button:hover), :where(.scope) :global(.trait-chips button:hover) { border-color: var(--danger); color: var(--danger); }
+:where(.scope):global(.traits form), :where(.scope) :global(.traits form) { display: flex; gap: 5px; }
+:where(.scope):global(.traits form input), :where(.scope) :global(.traits form input) {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: var(--t-sm);
+  outline: 0;
+}
+:where(.scope):global(.traits form input:focus), :where(.scope) :global(.traits form input:focus) { border-color: var(--live); }
+:where(.scope):global(.traits form button), :where(.scope) :global(.traits form button) {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 0 12px;
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.traits form button:disabled), :where(.scope) :global(.traits form button:disabled) { opacity: 0.35; }
+
+/* Tool permissions */
+
+:where(.scope):global(.tool-count), :where(.scope) :global(.tool-count) { color: var(--muted); font-size: var(--t-sm); }
+:where(.scope):global(.tool-count b), :where(.scope) :global(.tool-count b) { color: var(--ink); font-size: var(--t-lg); font-weight: 600; }
+
+:where(.scope):global(.tool-list), :where(.scope) :global(.tool-list) { display: flex; flex-direction: column; gap: 6px; }
+:where(.scope):global(.tool-list button), :where(.scope) :global(.tool-list button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  text-align: left;
+}
+:where(.scope):global(.tool-list button.enabled), :where(.scope) :global(.tool-list button.enabled) { background: var(--surface); border-color: var(--line-strong); }
+:where(.scope):global(.tool-name), :where(.scope) :global(.tool-name) { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+:where(.scope):global(.tool-name b), :where(.scope) :global(.tool-name b) { font-size: var(--t-sm); font-weight: 600; }
+:where(.scope):global(.tool-name small), :where(.scope) :global(.tool-name small) { color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.tool-list em), :where(.scope) :global(.tool-list em) { color: var(--muted); font-size: var(--t-xs); font-style: normal; white-space: nowrap; }
+:where(.scope):global(.tool-list .enabled em), :where(.scope) :global(.tool-list .enabled em) { color: var(--live); }
+
+/* The configuration behind the interface */
+
+:where(.scope):global(.json-view), :where(.scope) :global(.json-view) { gap: 0; }
+:where(.scope):global(.json-head), :where(.scope) :global(.json-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: var(--r-control) var(--r-control) 0 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.json-head button), :where(.scope) :global(.json-head button) {
+  border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bg);
+  padding: 2px 8px;
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.json-view pre), :where(.scope) :global(.json-view pre) {
+  margin: 0;
+  flex: 1;
+  min-height: 280px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0 0 var(--r-control) var(--r-control);
+  background: #14181a;
+  color: #cbd6c9;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+:where(.scope):global(.json-view > p), :where(.scope) :global(.json-view > p) { margin-top: 9px; color: var(--muted); font-size: var(--t-xs); }
+
+/* Provider footer */
+
+:where(.scope):global(.provider-card), :where(.scope) :global(.provider-card) {
+  flex: none;
+  margin: 0 16px 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+:where(.scope):global(.provider-card > div), :where(.scope) :global(.provider-card > div) { display: flex; align-items: center; gap: 7px; font-size: var(--t-sm); }
+:where(.scope):global(.provider-card i), :where(.scope) :global(.provider-card i) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+:where(.scope):global(.provider-card i.live), :where(.scope) :global(.provider-card i.live) { background: #5f9e45; }
+:where(.scope):global(.provider-card code), :where(.scope) :global(.provider-card code) {
+  display: block;
+  margin: 6px 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:where(.scope):global(.provider-card p), :where(.scope) :global(.provider-card p) { color: var(--muted); font-size: var(--t-xs); line-height: 1.55; }
+
+
+@media (max-width: 880px) { :where(.scope):global(.sheet), :where(.scope) :global(.sheet) { border-left: 0; border-top: 1px solid var(--line); } :where(.scope):global(.sheet-body), :where(.scope) :global(.sheet-body) { overflow: visible; } }

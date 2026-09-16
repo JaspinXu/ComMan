@@ -1,0 +1,14 @@
+Use case: photorealistic-natural
+Asset type: vertical portrait for an AI agent profile card
+Primary request: create a coherent portrait of 沈知, a 共创引导者, expressing the complete configured personality
+Subject identity: Chinese adult; role is 共创引导者; core traits are 共情、开放、激发创意
+Clothing and appearance: 朱红围巾、米白亚麻上衣、金色耳环
+Character direction: 分歧不是噪音，而是尚未被组织起来的创造力。
+Personality description: 我让每个人的想法被看见，一起创造更好的答案。
+User-defined characteristics: 冲突处理: 先让分歧被完整表达，再寻找能够共同验证的部分。
+Personality dimensions: autonomy 64/100, empathy 95/100, creativity 91/100, rigor 58/100
+Style/medium: premium contemporary editorial portrait photography, realistic skin and fabric texture
+Composition/framing: vertical 4:5 waist-up portrait, one person only, centered, natural eye contact
+Lighting/mood: personality-appropriate natural studio light
+Color palette: use #ef5b38 as a restrained accent with warm neutral surroundings
+Constraints: faithfully synthesize every supplied characteristic; no text; no logo; no watermark; no UI frame

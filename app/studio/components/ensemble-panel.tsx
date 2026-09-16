@@ -1,9 +1,13 @@
+import styles from "../styles/ensemble-panel.module.css";
+import controls from "../styles/controls.module.css";
+import { SubmitTextarea } from "./ui/submit-textarea";
+import limits from "../config/limits";
 import type { CSSProperties, FormEvent } from "react";
 import { useStickToBottom } from "../hooks";
-import type { Agent, EnsembleLine, Health, ModelOption } from "../types";
+import type { AgentIdentity, EnsembleLine, Health, ModelOption } from "../types";
 
 type Props = {
-  agents: Agent[];
+  agents: AgentIdentity[];
   health: Health | null;
   models: ModelOption[];
   model: string;
@@ -11,7 +15,7 @@ type Props = {
   question: string;
   conversation: EnsembleLine[];
   running: boolean;
-  speaking: Agent | null;
+  speaking: AgentIdentity | null;
   onModelChange: (value: string) => void;
   onBackgroundChange: (value: string) => void;
   onQuestionChange: (value: string) => void;
@@ -27,7 +31,7 @@ export function EnsemblePanel({
   const transcriptRef = useStickToBottom<HTMLDivElement>(conversation.length + (running ? 0.5 : 0));
   const canAsk = Boolean(health) && background.trim().length > 0 && question.trim().length > 0;
 
-  return <section className="ensemble">
+  return <section className={`ensemble ${styles.scope} ${controls.scope}`}>
     <details className="scene">
       <summary>
         <span className="scene-summary">共同场景</span>
@@ -37,6 +41,7 @@ export function EnsemblePanel({
       <label className="scene-field">
         <span>整体故事背景</span>
         <textarea
+          maxLength={limits.run.backgroundMax}
           value={background}
           onChange={(event) => onBackgroundChange(event.target.value)}
           placeholder="例如：三位成员受邀来到一座封闭研究站，需要在资源有限的情况下共同作出决定……"
@@ -74,12 +79,10 @@ export function EnsemblePanel({
     </div>
 
     <form className="composer" onSubmit={onSubmit}>
-      <textarea
+      <SubmitTextarea
+        maxLength={limits.run.promptMax}
         value={question}
         onChange={(event) => onQuestionChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
-        }}
         placeholder="在这个背景下，向所有 Agent 提问……"
         aria-label="向所有 Agent 提问"
       />

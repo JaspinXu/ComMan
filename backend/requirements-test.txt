@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Keep schema generation reproducible; review the snapshot when upgrading these.
+fastapi==0.141.1
+pydantic==2.13.5
+starlette==1.6.0
+httpx==0.28.1

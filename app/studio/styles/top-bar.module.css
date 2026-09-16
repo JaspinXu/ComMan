@@ -1,0 +1,116 @@
+/* --- Top bar ------------------------------------------------------------ */
+
+:where(.scope):global(.topbar), :where(.scope) :global(.topbar) {
+  height: var(--topbar-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+:where(.scope):global(.brand), :where(.scope) :global(.brand) { display: flex; align-items: center; gap: 10px; }
+
+/* Three marks in a row: a company, not a single assistant. */
+:where(.scope):global(.brand-mark), :where(.scope) :global(.brand-mark) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 9px 0 0 var(--muted), 18px 0 0 var(--line-strong);
+  margin-right: 18px;
+}
+
+:where(.scope):global(.brand-name), :where(.scope) :global(.brand-name) {
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+:where(.scope):global(.nav), :where(.scope) :global(.nav) { display: flex; gap: 4px; }
+
+:where(.scope):global(.nav-item), :where(.scope) :global(.nav-item) {
+  position: relative;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 7px 12px;
+  color: var(--muted);
+  font-size: var(--t-base);
+}
+:where(.scope):global(.nav-item:hover), :where(.scope) :global(.nav-item:hover) { color: var(--ink); }
+:where(.scope):global(.nav-item.active), :where(.scope) :global(.nav-item.active) { color: var(--ink); font-weight: 600; }
+:where(.scope):global(.nav-item.active::after), :where(.scope) :global(.nav-item.active::after) {
+  content: "";
+  position: absolute;
+  inset: auto 12px -19px;
+  height: 2px;
+  background: var(--live);
+}
+
+:where(.scope):global(.top-actions), :where(.scope) :global(.top-actions) {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+:where(.scope):global(.save-state), :where(.scope) :global(.save-state) { color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.save-state.error), :where(.scope) :global(.save-state.error) { color: var(--danger); }
+
+:where(.scope):global(.provider-pill), :where(.scope) :global(.provider-pill) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.provider-pill i), :where(.scope) :global(.provider-pill i) {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+:where(.scope):global(.provider-pill.online i), :where(.scope) :global(.provider-pill.online i) { background: #5f9e45; }
+:where(.scope):global(.provider-pill b), :where(.scope) :global(.provider-pill b) { font-weight: 600; }
+:where(.scope):global(.provider-pill span), :where(.scope) :global(.provider-pill span) { color: var(--muted); font-family: var(--mono); }
+
+:where(.scope):global(.theme-toggle), :where(.scope) :global(.theme-toggle) {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+}
+:where(.scope):global(.theme-toggle:hover), :where(.scope) :global(.theme-toggle:hover) { color: var(--ink); border-color: var(--line-strong); }
+:where(.scope):global(.theme-glyph.light), :where(.scope) :global(.theme-glyph.light) { display: var(--theme-light-display); }
+:where(.scope):global(.theme-glyph.dark), :where(.scope) :global(.theme-glyph.dark) { display: var(--theme-dark-display); }
+
+:where(.scope):global(.api-link), :where(.scope) :global(.api-link) {
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+:where(.scope):global(.api-link:hover), :where(.scope) :global(.api-link:hover) { color: var(--ink); border-color: var(--line-strong); }
+
+
+
+:where(.scope) :global(.connection-warning) { color: var(--danger); font-size: var(--t-xs); }

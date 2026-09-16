@@ -1,0 +1,15 @@
+{
+  "runStatus": [
+    "running",
+    "completed",
+    "failed",
+    "cancelled"
+  ],
+  "runEventType": [
+    "status",
+    "message",
+    "tool",
+    "error",
+    "complete"
+  ]
+}

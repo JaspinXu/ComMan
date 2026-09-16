@@ -1,3 +1,7 @@
+import enums from "../../../shared/enums.json";
+import { memo } from "react";
+import styles from "../styles/run-history.module.css";
+import controls from "../styles/controls.module.css";
 import { useMemo, useState } from "react";
 import type { RunSummary } from "../types";
 
@@ -23,19 +27,17 @@ const statusLabels: Record<string, string> = {
   cancelled: "已中断",
 };
 
-const filters: { id: string; label: string }[] = [
+const filters = [
   { id: "all", label: "全部" },
-  { id: "completed", label: "已完成" },
-  { id: "failed", label: "失败" },
-  { id: "cancelled", label: "已中断" },
+  ...enums.runStatus.filter((status) => status !== "running").map((id) => ({ id, label: statusLabels[id] })),
 ];
 
-export function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefresh }: Props) {
+export const RunHistory = memo(function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefresh }: Props) {
   const [filter, setFilter] = useState("all");
   const visible = useMemo(() => filter === "all" ? runs : runs.filter((run) => run.status === filter), [runs, filter]);
   const transcript = selectedRun?.events.filter((event) => event.type === "message" || event.type === "error" || event.type === "tool") ?? [];
 
-  return <section className="archive">
+  return <section className={`archive ${styles.scope} ${controls.scope}`}>
     <header className="archive-head">
       <div>
         <h1>运行记录</h1>
@@ -110,4 +112,4 @@ export function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefr
       </article>
     </div>}
   </section>;
-}
+});

@@ -1,0 +1,3 @@
+# Golden contracts compare bytes, including whitespace, on Windows and Unix.
+shared/openapi.snapshot.json text eol=lf
+backend/tests/contract/golden/* text eol=lf whitespace=-blank-at-eol

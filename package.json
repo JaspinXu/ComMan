@@ -9,37 +9,50 @@
     "dev": "vinext dev",
     "build": "vinext build",
     "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
-    "verify": "npm run lint && npm run typecheck && npm run test:unit && npm test",
+    "test": "node --test tests/ssr/*.test.mjs",
+    "verify": "npm run lint && npm run build && npm run typecheck && npm run test:unit && npm test",
     "backend:test": "python -m unittest discover -s backend/tests -v",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test tests/api.test.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext --ignore-pattern .vite --ignore-pattern .wrangler"
+    "test:unit": "vitest run",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext --ignore-pattern .vite --ignore-pattern .wrangler && npm run check:forbidden",
+    "test:e2e": "playwright test",
+    "test:contract": "openapi-typescript shared/openapi.snapshot.json -o tests/contract/openapi.d.ts && tsc --noEmit",
+    "check:forbidden": "node scripts/check-forbidden.mjs"
   },
   "dependencies": {
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
+    "@cloudflare/vite-plugin": "1.54.10",
     "@eslint/js": "9.39.4",
     "@next/eslint-plugin-next": "16.2.6",
+    "@playwright/test": "^1.63.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
+    "@vitejs/plugin-rsc": "0.5.34",
     "eslint": "9.39.4",
+    "eslint-plugin-boundaries": "^7.2.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "16.4.0",
-    "react-server-dom-webpack": "19.2.6",
+    "jsdom": "^30.0.1",
+    "openapi-typescript": "^7.13.0",
+    "react-server-dom-webpack": "19.3.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.59.3",
-    "vinext": "1.0.0-beta.2",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "vinext": "1.0.0-beta.10",
+    "vite": "8.3.0",
+    "vitest": "^5.0.1",
+    "wrangler": "4.132.0"
   },
-  "type": "module"
+  "type": "module",
+  "//": "next/* imports are supplied by the exact-pinned vinext Vite aliases; native Node resolution is not expected."
 }

@@ -1,0 +1,199 @@
+/* --- Archive ------------------------------------------------------------ */
+
+:where(.scope):global(.archive), :where(.scope) :global(.archive) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 28px clamp(18px, 4vw, 56px) 48px;
+}
+
+:where(.scope):global(.archive-head), :where(.scope) :global(.archive-head) {
+  max-width: 1180px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+:where(.scope):global(.archive-head h1), :where(.scope) :global(.archive-head h1) { font-size: var(--t-2xl); }
+:where(.scope):global(.archive-head p), :where(.scope) :global(.archive-head p) { margin-top: 5px; color: var(--muted); font-size: var(--t-sm); }
+:where(.scope):global(.archive-tools), :where(.scope) :global(.archive-tools) { display: flex; align-items: center; gap: 10px; }
+:where(.scope):global(.provenance), :where(.scope) :global(.provenance) {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  padding: 5px 8px;
+}
+:where(.scope):global(.archive-tools > button), :where(.scope) :global(.archive-tools > button) {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: transparent;
+  padding: 8px 13px;
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.archive-tools > button:disabled), :where(.scope) :global(.archive-tools > button:disabled) { opacity: 0.45; }
+
+:where(.scope):global(.archive-filters), :where(.scope) :global(.archive-filters) {
+  max-width: 1180px;
+  margin: 0 auto 12px;
+  display: flex;
+  gap: 6px;
+}
+:where(.scope):global(.archive-filters button), :where(.scope) :global(.archive-filters button) {
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  padding: 4px 12px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.archive-filters button.active), :where(.scope) :global(.archive-filters button.active) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:where(.scope):global(.archive-layout), :where(.scope) :global(.archive-layout) {
+  max-width: 1180px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+  min-height: 520px;
+}
+
+:where(.scope):global(.run-list), :where(.scope) :global(.run-list) {
+  border-right: 1px solid var(--line);
+  background: var(--surface-sunk);
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+}
+:where(.scope):global(.run-list > button), :where(.scope) :global(.run-list > button) {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+}
+:where(.scope):global(.run-list > button:hover), :where(.scope) :global(.run-list > button:hover) { background: var(--surface-raised); }
+:where(.scope):global(.run-list > button.active), :where(.scope) :global(.run-list > button.active) { background: var(--surface); box-shadow: inset 2px 0 var(--live); }
+:where(.scope):global(.run-meta), :where(.scope) :global(.run-meta) { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.run-meta time), :where(.scope) :global(.run-meta time) { margin-left: auto; font-family: var(--mono); }
+:where(.scope):global(.run-list b), :where(.scope) :global(.run-list b) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.55;
+}
+:where(.scope):global(.run-list small), :where(.scope) :global(.run-list small) { color: var(--muted); font-family: var(--mono); font-size: var(--t-xs); }
+:where(.scope):global(.run-list-empty), :where(.scope) :global(.run-list-empty) { padding: 24px 16px; color: var(--muted); font-size: var(--t-sm); text-align: center; }
+
+:where(.scope):global(.run-status), :where(.scope) :global(.run-status) { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+:where(.scope):global(.run-status.completed), :where(.scope) :global(.run-status.completed) { background: #5f9e45; }
+:where(.scope):global(.run-status.failed), :where(.scope) :global(.run-status.failed) { background: var(--danger); }
+:where(.scope):global(.run-status.running), :where(.scope) :global(.run-status.running) { background: var(--live); }
+:where(.scope):global(.run-status-text.failed), :where(.scope) :global(.run-status-text.failed) { color: var(--danger); }
+
+:where(.scope):global(.run-detail), :where(.scope) :global(.run-detail) {
+  min-width: 0;
+  padding: 20px 24px 32px;
+  max-height: calc(100vh - 230px);
+  overflow: auto;
+}
+:where(.scope):global(.run-detail-meta), :where(.scope) :global(.run-detail-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+:where(.scope):global(.run-detail-meta code), :where(.scope) :global(.run-detail-meta code) { margin-left: auto; font-family: var(--mono); }
+:where(.scope):global(.run-detail > section), :where(.scope) :global(.run-detail > section) { margin-top: 18px; }
+:where(.scope):global(.run-detail h2), :where(.scope) :global(.run-detail h2) { color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+:where(.scope):global(.run-background p), :where(.scope) :global(.run-background p) {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.8;
+}
+:where(.scope):global(.run-question p), :where(.scope) :global(.run-question p) {
+  margin-top: 6px;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.55;
+}
+:where(.scope):global(.run-detail-hint), :where(.scope) :global(.run-detail-hint) { color: var(--muted); font-size: var(--t-sm); padding: 40px 0; text-align: center; }
+
+:where(.scope):global(.run-transcript), :where(.scope) :global(.run-transcript) { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+:where(.scope):global(.run-event), :where(.scope) :global(.run-event) { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+:where(.scope):global(.run-event > span), :where(.scope) :global(.run-event > span) {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--muted);
+  color: #fff;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+:where(.scope):global(.run-event.error > span), :where(.scope) :global(.run-event.error > span) { background: var(--danger); }
+:where(.scope):global(.run-event small), :where(.scope) :global(.run-event small) { display: block; margin-bottom: 4px; color: var(--muted); font-size: var(--t-xs); }
+:where(.scope):global(.run-event p), :where(.scope) :global(.run-event p) {
+  max-width: 68ch;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface-raised);
+  font-family: var(--voice);
+  font-size: var(--t-md);
+  line-height: 1.8;
+}
+:where(.scope):global(.run-event.error p), :where(.scope) :global(.run-event.error p) {
+  background: var(--danger-wash);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+}
+
+:where(.scope):global(.archive-empty),
+:where(.scope) :global(.archive-empty),
+:where(.scope):global(.archive-error),
+:where(.scope) :global(.archive-error) {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-card);
+  text-align: center;
+}
+:where(.scope):global(.archive-empty b), :where(.scope) :global(.archive-empty b) { display: block; font-size: var(--t-lg); font-weight: 600; }
+:where(.scope):global(.archive-empty p), :where(.scope) :global(.archive-empty p) { margin-top: 6px; color: var(--muted); font-size: var(--t-sm); }
+:where(.scope):global(.archive-error), :where(.scope) :global(.archive-error) {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-wash);
+  color: var(--danger);
+  padding: 20px;
+  font-size: var(--t-sm);
+}
+
+
+@media (max-width: 880px) { :where(.scope):global(.archive-layout), :where(.scope) :global(.archive-layout) { grid-template-columns: minmax(0, 1fr); } :where(.scope):global(.run-list), :where(.scope) :global(.run-list) { border-right: 0; border-bottom: 1px solid var(--line); max-height: 240px; } :where(.scope):global(.run-detail), :where(.scope) :global(.run-detail) { max-height: none; } }

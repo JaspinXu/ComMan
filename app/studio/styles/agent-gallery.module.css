@@ -1,0 +1,146 @@
+/* --- Stage: the room where the group talks ------------------------------ */
+
+:where(.scope):global(.stage), :where(.scope) :global(.stage) {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.scope):global(.cast), :where(.scope) :global(.cast) { flex: none; padding: 16px clamp(18px, 2.4vw, 32px) 0; }
+
+:where(.scope):global(.stage-head), :where(.scope) :global(.stage-head) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+:where(.scope):global(.group-name-input), :where(.scope) :global(.group-name-input) {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--t-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  outline: 0;
+}
+:where(.scope):global(.group-name-input:hover), :where(.scope) :global(.group-name-input:hover) { border-bottom-color: var(--line); }
+:where(.scope):global(.group-name-input:focus), :where(.scope) :global(.group-name-input:focus) { border-bottom-color: var(--live); }
+
+:where(.scope):global(.stage-meta), :where(.scope) :global(.stage-meta) {
+  text-align: right;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+:where(.scope):global(.cast-strip), :where(.scope) :global(.cast-strip) {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+:where(.scope):global(.cast-card), :where(.scope) :global(.cast-card) {
+  flex: 1 1 132px;
+  max-width: 176px;
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+:where(.scope):global(.cast-card.selected), :where(.scope) :global(.cast-card.selected) { border-color: var(--agent, var(--line-strong)); box-shadow: var(--shadow-card); }
+:where(.scope):global(.cast-card.speaking), :where(.scope) :global(.cast-card.speaking) { border-color: var(--live-edge); box-shadow: 0 0 0 1px var(--live-edge); }
+
+:where(.scope):global(.cast-portrait), :where(.scope) :global(.cast-portrait) {
+  display: block;
+  width: 100%;
+  height: clamp(96px, 17vh, 176px);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--agent, var(--muted)) 12%, var(--surface-raised));
+  overflow: hidden;
+}
+:where(.scope):global(.cast-portrait img), :where(.scope) :global(.cast-portrait img) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+:where(.scope):global(.portrait-pending), :where(.scope) :global(.portrait-pending) {
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+:where(.scope):global(.portrait-pending b), :where(.scope) :global(.portrait-pending b) {
+  font-family: var(--voice);
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  color: var(--agent, var(--ink));
+}
+:where(.scope):global(.portrait-pending small), :where(.scope) :global(.portrait-pending small) { color: var(--muted); font-size: var(--t-xs); line-height: 1.45; }
+
+:where(.scope):global(.cast-caption), :where(.scope) :global(.cast-caption) {
+  padding: 9px 11px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+:where(.scope):global(.cast-caption span), :where(.scope) :global(.cast-caption span) { display: flex; flex-direction: column; min-width: 0; }
+:where(.scope):global(.cast-caption strong), :where(.scope) :global(.cast-caption strong) { font-size: var(--t-base); font-weight: 600; }
+:where(.scope):global(.cast-caption small), :where(.scope) :global(.cast-caption small) {
+  color: var(--muted);
+  font-size: var(--t-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The next member joins here, so the row reads as a cast that grows. */
+:where(.scope):global(.cast-slot-item), :where(.scope) :global(.cast-slot-item) {
+  flex: 1 1 132px;
+  max-width: 176px;
+  display: flex;
+}
+
+:where(.scope):global(.cast-slot), :where(.scope) :global(.cast-slot) {
+  flex: 1;
+  min-height: clamp(96px, 17vh, 176px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-card);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+:where(.scope):global(.cast-slot:hover), :where(.scope) :global(.cast-slot:hover) { border-color: var(--ink-soft); color: var(--ink); }
+:where(.scope):global(.cast-slot b), :where(.scope) :global(.cast-slot b) { font-size: var(--t-xl); font-weight: 400; line-height: 1; }
+
+
+@media (max-width: 880px) { :where(.scope):global(.stage), :where(.scope) :global(.stage) { height: auto; } }
