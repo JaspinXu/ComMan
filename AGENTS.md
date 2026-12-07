@@ -120,4 +120,6 @@ Results go to `evals/results/` (Git-ignored); put conclusions in `docs/`. Judge 
   `qwen4:35b` (judge 4.60 group / 4.75 direct). See `docs/conversation-quality.md`.
 - Known gaps: qwen4 group replies run ~280 字 (over the 200 target); the judge is a
   single model on 9 scenarios; remote MCP transports are not implemented; legacy
-  backend shims are still present; the GitHub Actions workflow has no recorded runs yet.
+  backend shims are still present.
+- CI first ran on 2026-12-07. Visual baselines are captured locally on Windows 11 and
+  compared on the CI Windows Server image with a 0.5% pixel tolerance.
