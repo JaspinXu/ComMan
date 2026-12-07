@@ -22,8 +22,8 @@ test("server-renders the ComMan demo", async () => {
   assert.match(html, /<title>ComMan · 群像<\/title>/i);
   assert.match(html, /ComMan/);
   assert.match(html, /产品共创小组/);
-  assert.match(html, /Local Engine/);
-  assert.match(html, /点击名称即可编辑/);
+  assert.match(html, /本地演示/);
+  assert.match(html, /单聊不留存/);
   assert.match(html, /整体故事背景/);
   assert.match(html, /依次回答 · 自主交流/);
   assert.match(html, /林溪/);

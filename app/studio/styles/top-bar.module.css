@@ -42,6 +42,7 @@
   padding: 7px 12px;
   color: var(--muted);
   font-size: var(--t-base);
+  white-space: nowrap;
 }
 :where(.scope):global(.nav-item:hover), :where(.scope) :global(.nav-item:hover) { color: var(--ink); }
 :where(.scope):global(.nav-item.active), :where(.scope) :global(.nav-item.active) { color: var(--ink); font-weight: 600; }
@@ -114,3 +115,14 @@
 
 
 :where(.scope) :global(.connection-warning) { color: var(--danger); font-size: var(--t-xs); }
+
+/* Phones: keep one row; the model name and docs link are the first to go. */
+@media (max-width: 640px) {
+  :where(.scope):global(.topbar), :where(.scope) :global(.topbar) { gap: 10px; padding: 0 12px; }
+  :where(.scope):global(.brand-name), :where(.scope) :global(.brand-name),
+  :where(.scope):global(.provider-pill span), :where(.scope) :global(.provider-pill span),
+  :where(.scope):global(.api-link), :where(.scope) :global(.api-link),
+  :where(.scope):global(.save-state:not(.error)), :where(.scope) :global(.save-state:not(.error)) { display: none; }
+  :where(.scope):global(.nav-item), :where(.scope) :global(.nav-item) { padding: 7px 8px; }
+  :where(.scope):global(.top-actions), :where(.scope) :global(.top-actions) { gap: 6px; }
+}

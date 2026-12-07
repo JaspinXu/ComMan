@@ -55,8 +55,8 @@ class Settings:
     image_size: str = "1024x1536"
     image_quality: str = "medium"
     image_min_timeout: float = 180
-    group_reply_tokens: int = 600
-    direct_reply_tokens: int = 700
+    group_reply_tokens: int = 2048
+    direct_reply_tokens: int = 2048
     run_timeout_seconds: float | None = None
     run_retention_days: int | None = None
     rate_limit_per_minute: int | None = None
@@ -118,7 +118,7 @@ class Settings:
             database_path=database_path,
             soclaas_base_url=soclaas_base_url,
             soclaas_api_key=soclaas_api_key,
-            soclaas_model=os.getenv("SOCLAAS_MODEL", "qwen3.6:35b"),
+            soclaas_model=os.getenv("SOCLAAS_MODEL", "qwen4:35b"),
             request_timeout_seconds=_number("SOCLAAS_TIMEOUT", "90", float),
             imagegen_base_url=(os.getenv("IMAGEGEN_BASE_URL") or soclaas_base_url).rstrip("/"),
             imagegen_api_key=os.getenv("IMAGEGEN_API_KEY") or soclaas_api_key,
@@ -135,8 +135,8 @@ class Settings:
             image_size=os.getenv("IMAGEGEN_SIZE", "1024x1536"),
             image_quality=os.getenv("IMAGEGEN_QUALITY", "medium"),
             image_min_timeout=_number("IMAGEGEN_MIN_TIMEOUT", "180", float),
-            group_reply_tokens=_number("SOCLAAS_GROUP_TOKENS", "600", int),
-            direct_reply_tokens=_number("SOCLAAS_DIRECT_TOKENS", "700", int),
+            group_reply_tokens=_number("SOCLAAS_GROUP_TOKENS", "2048", int),
+            direct_reply_tokens=_number("SOCLAAS_DIRECT_TOKENS", "2048", int),
             run_timeout_seconds=_optional_number("COMMAN_RUN_TIMEOUT", float),
             run_retention_days=_optional_number("COMMAN_RUN_RETENTION_DAYS", int),
             rate_limit_per_minute=_optional_number("COMMAN_RATE_LIMIT_PER_MINUTE", int),

@@ -5,7 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -17,6 +17,7 @@ from backend.orchestrator import Orchestrator
 from backend.providers import LocalDemoProvider, ProviderError, SoCLaaSProvider
 from backend.repository import Repository
 from backend.runtime import build_runtime
+from backend.tests.contract.support import persisted, raising_stream, slow_stream
 from backend.tools import ToolRegistry
 
 
@@ -162,7 +163,7 @@ class BackendTest(unittest.TestCase):
                 agent_ids=["linxi", "chengye", "shenzhi"],
                 history=[EnsembleMessage(speaker_type="user", name="用户", content="先从真实问题出发")],
             )
-            return [event async for event in orchestrator.run(request)]
+            return persisted([event async for event in orchestrator.run(request)])
 
         events = asyncio.run(collect())
         self.assertEqual([event.type for event in events], ["status", "message", "message", "message", "complete"])
@@ -187,23 +188,26 @@ class BackendTest(unittest.TestCase):
             imagegen_model="",
             agent_image_path=Path(self.temp.name) / "images",
         )
-        provider = SoCLaaSProvider(settings, ToolRegistry())
-        client = AsyncMock()
-        client.post.return_value = httpx.Response(200, json={"choices": [{"message": {"content": "reply"}}]})
-        client.__aenter__.return_value = client
+        sent = []
+
+        def handler(request):
+            sent.append(json.loads(request.content))
+            return httpx.Response(200, json={"choices": [{"message": {"content": "reply"}, "finish_reason": "stop"}]})
 
         async def collect(model):
-            request = RunRequest(background="context", agent_ids=["linxi"], model=model)
-            return [event async for event in Orchestrator(self.repository, provider).run(request)]
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                provider.client = client
+                request = RunRequest(background="context", agent_ids=["linxi"], model=model)
+                return [event async for event in Orchestrator(self.repository, provider).run(request)]
 
         import json
 
-        with patch("backend.infrastructure.llm.http.httpx.AsyncClient", return_value=client):
-            events = asyncio.run(collect("selected-model"))
-            self.assertEqual(json.loads(client.post.call_args.kwargs["content"])["model"], "selected-model")
-            self.assertEqual(self.repository.get_run(events[0].run_id).model, "selected-model")
-            asyncio.run(collect(None))
-            self.assertEqual(json.loads(client.post.call_args.kwargs["content"])["model"], "default-model")
+        provider = SoCLaaSProvider(settings, ToolRegistry())
+        events = asyncio.run(collect("selected-model"))
+        self.assertEqual(sent[-1]["model"], "selected-model")
+        self.assertEqual(self.repository.get_run(events[0].run_id).model, "selected-model")
+        asyncio.run(collect(None))
+        self.assertEqual(sent[-1]["model"], "default-model")
         self.assertEqual(provider.model, "default-model")
 
     def test_closing_run_stream_marks_it_cancelled(self) -> None:
@@ -224,11 +228,7 @@ class BackendTest(unittest.TestCase):
             provider = LocalDemoProvider(ToolRegistry())
             started = asyncio.Event()
 
-            async def slow_generate(*args, **kwargs):
-                started.set()
-                await asyncio.Event().wait()
-
-            provider.generate = slow_generate
+            provider.stream_group_reply = slow_stream(started)
             stream = Orchestrator(self.repository, provider).run(RunRequest(background="context", agent_ids=["linxi"]))
             first = await anext(stream)
             task = asyncio.create_task(anext(stream))
@@ -245,7 +245,7 @@ class BackendTest(unittest.TestCase):
     def test_provider_failure_is_persisted(self) -> None:
         async def collect():
             provider = LocalDemoProvider(ToolRegistry())
-            provider.generate = AsyncMock(side_effect=ProviderError("provider unavailable"))
+            provider.stream_group_reply = raising_stream(ProviderError("provider unavailable"))
             request = RunRequest(background="context", agent_ids=["linxi"])
             return [event async for event in Orchestrator(self.repository, provider).run(request)]
 

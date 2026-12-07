@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — conversation quality (2026-12)
+
+- Replies now stream as they are written: `delta` events on `POST /api/runs` and a new
+  `POST /api/agents/{id}/chat/stream`. Deltas are not stored; archived runs keep whole
+  `message` events, so existing records and clients still work.
+- Characters really call their permitted tools (calculator, current time, and a new
+  keyword search over past group replies) through function calling, up to three rounds
+  per reply. Calls appear above the reply in the studio and the archive.
+- Rewrote the group and one-to-one prompts: behaviour-level persona tendencies, length
+  matched to the question, plain text only, and an explicit instruction to answer a named
+  earlier point. Streamed text is cleaned of `<think>` blocks and "Name：" prefixes.
+- Raised default reply budgets to 2048 tokens, and a reasoning model that still runs out
+  now gets a clear error instead of an empty bubble. The example default model is now
+  `qwen4:35b`, chosen by the eval in `docs/conversation-quality.md`.
+- Studio: removed the left member list that duplicated the cast cards, and the cast
+  folds to compact chips once a conversation starts; the shared scene opens by default;
+  name, English name, initials, and colour are editable; a stop button for one-to-one
+  chat; plain-language copy in place of storage and runtime jargon; the top-bar API link
+  no longer causes a hydration mismatch.
+- Added the `evals/` conversation-quality harness (fixed scenarios, deterministic checks,
+  Claude rubric and blind pairwise judging).
+- Removed the completed root planning documents (`REFACTOR_PLAN.md`, `TECH_DEBT.md`);
+  they remain in history at `39f52a4`.
+
 ## Unreleased — technical-debt refactor
 
 - Added API/stream/prompt snapshots, old-database tests, DOM/hook tests, browser

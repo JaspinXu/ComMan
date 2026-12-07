@@ -31,6 +31,7 @@ vi.mock("../../app/studio/api", () => ({
     listRuns: vi.fn(),
     getRun: vi.fn(),
     chat: vi.fn(),
+    chatStream: vi.fn(),
     runEnsemble: vi.fn(),
   },
   isAbortError: (e: Error) => e.name === "AbortError",
@@ -205,12 +206,13 @@ describe("archive asynchronous selection", () => {
 });
 describe("conversations", () => {
   it("ignores a reply from a closed direct chat", async () => {
-    const reply = deferred<{
-      reply: string;
-      agent_id: string;
-      agent_name: string;
-    }>();
-    vi.mocked(studioApi.chat).mockReturnValue(reply.promise);
+    const gate = deferred<void>();
+    vi.mocked(studioApi.chatStream).mockImplementation(
+      async (_agent, _message, _history, onEvent) => {
+        await gate.promise;
+        onEvent({ type: "reply", content: "stale", metadata: {} });
+      },
+    );
     const { result } = renderHook(() => useDirectChat(seedAgents, undefined));
     act(() => result.current.open(seedAgents[0].id));
     act(() => result.current.setInput("hello"));
@@ -221,13 +223,63 @@ describe("conversations", () => {
     act(() => result.current.close());
     act(() => result.current.open(seedAgents[1].id));
     await act(async () => {
-      reply.resolve({ reply: "stale", agent_id: "a", agent_name: "A" });
+      gate.resolve();
       await pending;
     });
     expect(result.current.messages).toEqual([]);
-    expect(vi.mocked(studioApi.chat).mock.calls[0][3]?.signal?.aborted).toBe(
-      true,
+    expect(
+      vi.mocked(studioApi.chatStream).mock.calls[0][4]?.signal?.aborted,
+    ).toBe(true);
+  });
+  it("streams a direct reply, its tools, and keeps failures out of history", async () => {
+    vi.mocked(studioApi.chatStream)
+      .mockImplementationOnce(async (_agent, _message, _history, onEvent) => {
+        onEvent({ type: "tool", content: "计算器（12*5） → 60", metadata: {} });
+        onEvent({ type: "delta", content: "一共", metadata: {} });
+        onEvent({ type: "delta", content: " 60", metadata: {} });
+        onEvent({ type: "reply", content: "一共 60。", metadata: {} });
+      })
+      .mockImplementationOnce(async (_agent, _message, _history, onEvent) => {
+        onEvent({ type: "error", content: "上游超时", metadata: {} });
+      });
+    const { result } = renderHook(() => useDirectChat(seedAgents, undefined));
+    act(() => result.current.open(seedAgents[0].id));
+    act(() => result.current.setInput("算一下"));
+    await act(() => result.current.send());
+    expect(result.current.messages[1]).toEqual({
+      role: "assistant",
+      content: "一共 60。",
+      streaming: false,
+      tools: ["计算器（12*5） → 60"],
+    });
+    act(() => result.current.setInput("再来"));
+    await act(() => result.current.send());
+    expect(result.current.messages[3]).toMatchObject({
+      content: "暂时无法回复：上游超时",
+      failed: true,
+    });
+    expect(result.current.chatting).toBe(false);
+  });
+  it("grows one line per agent from deltas and settles it on the stored message", async () => {
+    vi.mocked(studioApi.runEnsemble).mockImplementation(
+      async (_b, _p, _a, _h, onEvent) => {
+        const who = { agent_id: "a", agent_name: "A" };
+        onEvent({ type: "delta", content: "先", ...who });
+        onEvent({ type: "tool", content: "查看时间 → 2026", ...who });
+        onEvent({ type: "delta", content: "说", ...who });
+        onEvent({ type: "message", content: "先说。", ...who });
+        onEvent({ type: "delta", content: "半句", agent_id: "b", agent_name: "B" });
+        throw new Error("断线");
+      },
     );
+    const { result } = renderHook(() => useEnsemble(seedAgents, undefined));
+    act(() => result.current.setQuestion("go"));
+    await act(() => result.current.ask());
+    const [user, first, second, system] = result.current.conversation;
+    expect(user.speaker_type).toBe("user");
+    expect(first).toMatchObject({ content: "先说。", tools: ["查看时间 → 2026"], streaming: false });
+    expect(second).toMatchObject({ content: "半句", streaming: false });
+    expect(system.speaker_type).toBe("system");
   });
   it("bounds the visible ensemble to the shared limit", async () => {
     vi.mocked(studioApi.runEnsemble).mockImplementation(

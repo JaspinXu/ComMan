@@ -27,18 +27,27 @@ test.beforeEach(async ({ page }) => {
         return route.fulfill({ json: updated });
       }
     }
-    if (path.endsWith("/chat")) return route.fulfill({ json: { agent_id: "linxi", agent_name: "林溪", reply: "我会先验证证据。" } });
+    if (path.endsWith("/chat/stream")) {
+      const events = [
+        { type: "tool", content: "计算器（12*5） → 60", metadata: {} },
+        { type: "delta", content: "我会先", metadata: {} },
+        { type: "delta", content: "验证证据。", metadata: {} },
+        { type: "reply", content: "我会先验证证据。", metadata: { agent_id: "linxi", agent_name: "林溪" } },
+      ];
+      return route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => JSON.stringify(event)).join("\n") + "\n" });
+    }
     if (path === "/api/runs" && method === "POST") {
       const { background, prompt, agent_ids: ids } = route.request().postDataJSON();
       const events = [
         { type: "status", sequence: 1, content: "开始", metadata: {} },
-        ...agents.filter((agent) => ids.includes(agent.id)).map((agent, index) => ({
-          type: "message", sequence: index + 2, agent_id: agent.id, agent_name: agent.name,
-          content: `${agent.name}的验证建议`, metadata: {},
-        })),
+        ...agents.filter((agent) => ids.includes(agent.id)).flatMap((agent, index) => [
+          { type: "delta", sequence: index + 2, agent_id: agent.id, agent_name: agent.name, content: agent.name, metadata: {} },
+          { type: "message", sequence: index + 2, agent_id: agent.id, agent_name: agent.name, content: `${agent.name}的验证建议`, metadata: {} },
+        ]),
         { type: "complete", sequence: ids.length + 2, content: "完成", metadata: {} },
       ];
-      runs.unshift({ id: "test-run", background, prompt, provider: "local-demo", model: "persona-rule-engine", status: "completed", created_at: "2026-01-02T03:04:05Z", completed_at: "2026-01-02T03:04:06Z", events });
+      const stored = events.filter((event) => event.type !== "delta");
+      runs.unshift({ id: "test-run", background, prompt, provider: "local-demo", model: "persona-rule-engine", status: "completed", created_at: "2026-01-02T03:04:05Z", completed_at: "2026-01-02T03:04:06Z", events: stored });
       return route.fulfill({ contentType: "application/x-ndjson", body: events.map((event) => JSON.stringify(event)).join("\n") + "\n" });
     }
     if (path.startsWith("/api/runs/")) return route.fulfill({ json: runs[0] });
@@ -74,15 +83,16 @@ test("edits, creates, chats, runs, archives and deletes through the browser", as
   await page.getByRole("textbox", { name: "团体名称" }).fill("回归测试团队");
   await page.getByRole("textbox", { name: "团体名称" }).press("Enter");
   await page.getByRole("textbox", { name: "性格", exact: true }).fill("重构后仍保留我的判断。");
-  await expect(page.getByRole("status")).toContainText("已保存到 SQLite");
+  await expect(page.getByRole("status")).toContainText("已保存");
   await page.reload();
   await expect(page.getByRole("textbox", { name: "团体名称" })).toHaveValue("回归测试团队");
   await expect(page.getByRole("textbox", { name: "性格", exact: true })).toHaveValue("重构后仍保留我的判断。");
-  await page.getByRole("button", { name: "与 林溪 进行一对一对话" }).click();
+  await page.getByRole("button", { name: "与 林溪 单独聊天" }).click();
   await page.getByRole("textbox", { name: "给 林溪 发消息", exact: true }).fill("先验证什么？");
   await page.getByRole("button", { name: "发送", exact: true }).click();
   await expect(page.getByText("我会先验证证据。", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "关闭一对一对话" }).click();
+  await expect(page.getByRole("list", { name: "用到的工具" })).toContainText("计算器（12*5） → 60");
+  await page.getByRole("button", { name: "关闭单聊" }).click();
   await page.getByRole("button", { name: "添加新人物", exact: true }).first().click();
   const dialog = page.getByRole("dialog", { name: "创建一个具体的人" });
   await dialog.getByRole("textbox", { name: "姓名", exact: true }).fill("测试成员");

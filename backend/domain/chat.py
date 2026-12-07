@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -22,3 +22,11 @@ class DirectChatResponse(BaseModel):
     agent_id: str
     agent_name: str
     reply: str
+
+
+class ChatStreamEvent(BaseModel):
+    """One NDJSON line of a streamed one-to-one reply: `delta`* and `tool`* then `reply` or `error`."""
+
+    type: Literal["delta", "tool", "reply", "error"]
+    content: str
+    metadata: dict[str, Any] = Field(default_factory=dict)

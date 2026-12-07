@@ -273,34 +273,7 @@
 }
 :where(.scope):global(.json-view > p), :where(.scope) :global(.json-view > p) { margin-top: 9px; color: var(--muted); font-size: var(--t-xs); }
 
-/* Provider footer */
-
-:where(.scope):global(.provider-card), :where(.scope) :global(.provider-card) {
-  flex: none;
-  margin: 0 16px 16px;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--surface);
-}
-:where(.scope):global(.provider-card > div), :where(.scope) :global(.provider-card > div) { display: flex; align-items: center; gap: 7px; font-size: var(--t-sm); }
-:where(.scope):global(.provider-card i), :where(.scope) :global(.provider-card i) {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-:where(.scope):global(.provider-card i.live), :where(.scope) :global(.provider-card i.live) { background: #5f9e45; }
-:where(.scope):global(.provider-card code), :where(.scope) :global(.provider-card code) {
-  display: block;
-  margin: 6px 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-:where(.scope):global(.provider-card p), :where(.scope) :global(.provider-card p) { color: var(--muted); font-size: var(--t-xs); line-height: 1.55; }
-
-
 @media (max-width: 880px) { :where(.scope):global(.sheet), :where(.scope) :global(.sheet) { border-left: 0; border-top: 1px solid var(--line); } :where(.scope):global(.sheet-body), :where(.scope) :global(.sheet-body) { overflow: visible; } }
+:where(.scope):global(.identity-grid), :where(.scope) :global(.identity-grid) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+:where(.scope):global(.identity-grid input[type="color"]), :where(.scope) :global(.identity-grid input[type="color"]) { width: 100%; height: 40px; padding: 4px; cursor: pointer; }
+:where(.scope):global(.identity-grid input:invalid), :where(.scope) :global(.identity-grid input:invalid) { border-color: var(--danger); }

@@ -1,5 +1,4 @@
 import { TopBar } from "./top-bar";
-import { AgentRail } from "./agent-rail";
 import { CastStrip } from "./agent-gallery";
 import { AgentInspector } from "./agent-inspector";
 import { EnsemblePanel } from "./ensemble-panel";
@@ -13,14 +12,9 @@ export function ConnectedTopBar() {
 }
 
 
-export function ConnectedAgentRail() {
- const w=useWorkspaceDisplayContext(); const e=useEnsembleContext(); const a=useStudioActions();
- return <AgentRail agents={e.agents} selectedId={w.selectedId} speakingId={e.speaking?.id} onSelect={w.setSelectedId} onCreate={a.openCreate} />;
-}
-
 export function ConnectedCastStrip() {
  const h=useHealthContext(); const w=useWorkspaceDisplayContext(); const e=useEnsembleContext(); const a=useStudioActions();
- return <CastStrip groupName={w.groupName} agents={e.agents} selectedId={w.selectedId} health={h.health} speakingId={e.speaking?.id} generatingPortraits={w.generatingPortraits} portraitErrors={w.portraitErrors} onGroupNameChange={w.updateGroupName} onGroupNameCommit={w.commitGroupName} onSelect={w.setSelectedId} onChat={a.openChat} onCreate={a.openCreate} />;
+ return <CastStrip groupName={w.groupName} agents={e.agents} selectedId={w.selectedId} health={h.health} speakingId={e.speaking?.id} compact={e.conversation.length > 0} generatingPortraits={w.generatingPortraits} portraitErrors={w.portraitErrors} onGroupNameChange={w.updateGroupName} onGroupNameCommit={w.commitGroupName} onSelect={w.setSelectedId} onChat={a.openChat} onCreate={a.openCreate} />;
 }
 
 
@@ -47,7 +41,7 @@ export function StudioDialogs() {
   return <>
     {ui.creatingAgent && <ConnectedCreateDialog />}
     {ui.confirmingDelete && <ConnectedConfirmDialog />}
-    {chat.agent && <ChatDialog agent={chat.agent} messages={chat.messages} input={chat.input} chatting={chat.chatting} onInputChange={chat.setInput} onClose={chat.close} onSubmit={actions.sendChat} />}
+    {chat.agent && <ChatDialog agent={chat.agent} messages={chat.messages} input={chat.input} chatting={chat.chatting} onInputChange={chat.setInput} onClose={chat.close} onStop={chat.stop} onSubmit={actions.sendChat} />}
   </>;
 }
 

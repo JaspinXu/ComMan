@@ -6,7 +6,7 @@ import { parseOrThrow } from "../../app/studio/lib/api/http";
 import { AgentSchema } from "../../app/studio/contracts/schemas";
 import seed from "../../shared/seed-agents.json";
 import tools from "../../shared/tools.json";
-import type { ChatMessage, EnsembleLine, RunEvent } from "../../app/studio/types";
+import type { RunEvent } from "../../app/studio/types";
 
 function streamResponse(text: string, onCancel = () => {}) {
   const bytes = new TextEncoder().encode(text);
@@ -58,11 +58,12 @@ test("bounds long chat histories while retaining the newest context", async () =
     return url.endsWith("/chat") ? Response.json({ agent_id: "linxi", agent_name: "林溪", reply: "回复" })
       : streamResponse('{"type":"complete","content":"完成"}\n');
   }));
-  const history = Array.from({ length: 140 }, (_, index) => ({ role: "user", content: String(index) }));
-  await studioApi.chat("linxi", "问题", history as ChatMessage[]);
-  await studioApi.runEnsemble("背景", "问题", ["linxi"], history as unknown as EnsembleLine[], () => {});
+  const history = Array.from({ length: 140 }, (_, index) => ({ role: "user" as const, content: String(index) }));
+  const lines = history.map(({ content }) => ({ speaker_type: "user" as const, name: "你", content }));
+  await studioApi.chat("linxi", "问题", history);
+  await studioApi.runEnsemble("背景", "问题", ["linxi"], lines, () => {});
   assert.deepEqual(requests[0].history, history.slice(-20));
-  assert.deepEqual(requests[1].history, history.slice(-60));
+  assert.deepEqual(requests[1].history, lines.slice(-60));
   assert.equal(history.length, 140);
 });
 
@@ -90,6 +91,29 @@ test("configured base URL and public token reach ordinary and streaming requests
   expect(calls[0][0]).toBe("https://api.example.com/prefix/api/agents/linxi");
   expect(calls[0][1].keepalive).toBe(true);
   for (const [, init] of calls) expect(new Headers(init.headers).get("Authorization")).toBe("Bearer test-token");
+});
+
+test("clips history replies to the per-item limit instead of failing the request", async () => {
+  const requests: { history: { content: string }[] }[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (_url: string, init: RequestInit) => {
+    requests.push(JSON.parse(init.body as string));
+    return streamResponse('{"type":"complete","content":"完成"}\n');
+  }));
+  const long = "长".repeat(5000);
+  await studioApi.runEnsemble("背景", "问题", ["linxi"], [{ speaker_type: "agent", name: "林溪", content: long, agent_id: "linxi" }], () => {});
+  const sent = requests[0].history[0].content;
+  assert.equal(sent.length, 4000);
+  assert.ok(sent.endsWith("…"));
+});
+
+test("validation errors show their messages, not the echoed request", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json(
+    { detail: [{ type: "string_too_long", loc: ["body", "message"], msg: "String should have at most 4000 characters", input: "很长的原文" }] },
+    { status: 422 },
+  )));
+  const error = await studioApi.chat("linxi", "问题", []).catch((caught: unknown) => caught);
+  assert.ok(error instanceof ApiError);
+  assert.equal(error.message, "请求内容不符合要求：String should have at most 4000 characters");
 });
 
 test("delete errors retain HTTP status so already-deleted agents can be reconciled", async () => {

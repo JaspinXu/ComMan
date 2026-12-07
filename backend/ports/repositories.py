@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 from ..domain.agent import AgentConfig
 from ..domain.run import RunEvent, RunSummary
@@ -31,6 +31,7 @@ class RunRepository(Protocol):
     def get_run(
         self, run_id: str, after_sequence: int | None = None, limit: int | None = None
     ) -> RunSummary | None: ...
+    def search_messages(self, query: str, limit: int = 5) -> list[dict[str, Any]]: ...
     def delete_runs_before(self, cutoff: datetime) -> int: ...
 
 

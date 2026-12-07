@@ -1,0 +1,3 @@
+# Conversation-quality eval (python -m evals.conversation_eval). Not needed to run the app.
+-r ../backend/requirements.txt
+anthropic>=2.10,<3

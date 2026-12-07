@@ -37,3 +37,40 @@ def run_response(client: TestClient):
 
 def stable_events(events: list[dict]) -> list[dict]:
     return [{key: event[key] for key in ("type", "sequence", "agent_id", "content", "metadata")} for event in events]
+
+
+def persisted(events: list) -> list:
+    """Drop live `delta` previews; everything else is stored and replayable from the archive."""
+    return [event for event in events if (event["type"] if isinstance(event, dict) else event.type) != "delta"]
+
+
+def raising_stream(error: BaseException):
+    """A provider stream factory that fails before producing any text."""
+
+    def factory(*args, **kwargs):
+        async def stream():
+            raise error
+            yield  # pragma: no cover - makes this an async generator
+
+        return stream()
+
+    return factory
+
+
+def slow_stream(started=None, seconds: float | None = None):
+    """A provider stream factory that waits (forever by default) before producing text."""
+
+    def factory(*args, **kwargs):
+        async def stream():
+            import asyncio
+
+            if started is not None:
+                started.set()
+            if seconds is None:
+                await asyncio.Event().wait()
+            await asyncio.sleep(seconds)
+            yield  # pragma: no cover
+
+        return stream()
+
+    return factory

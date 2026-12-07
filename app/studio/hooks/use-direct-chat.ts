@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isAbortError, studioApi } from "../api";
-
 import type { Agent, ChatMessage } from "../types";
 import { errorMessage } from "../lib/errors";
+
 export function useDirectChat(
   agents: Agent[],
   modelOverride: string | undefined,
@@ -42,6 +42,8 @@ export function useDirectChat(
     setChatAgentId(null);
   }, []);
 
+  const stop = useCallback(() => controller.current?.abort(), []);
+
   const send = useCallback(async () => {
     if (!agent || !input.trim() || busy.current) return;
     const ticket = version.current;
@@ -53,25 +55,46 @@ export function useDirectChat(
     setMessages((current) => [...current, { role: "user", content: message }]);
     setInput("");
     setChatting(true);
-    try {
-      const data = await studioApi.chat(agent.id, message, history, {
-        model: modelOverride,
-        signal: abort.signal,
+    // Patch the reply being written (always the last message) only while this
+    // send is still the current one; a newer open/close bumps the ticket.
+    const patchReply = (update: (reply: ChatMessage) => ChatMessage) => {
+      if (ticket !== version.current) return;
+      setMessages((current) => {
+        const last = current[current.length - 1];
+        return last?.role === "assistant" && last.streaming
+          ? [...current.slice(0, -1), update(last)]
+          : current;
       });
-      if (ticket === version.current)
-        setMessages((current) => [
-          ...current,
-          { role: "assistant", content: data.reply },
-        ]);
+    };
+    setMessages((current) => [
+      ...current,
+      { role: "assistant", content: "", streaming: true },
+    ]);
+    try {
+      await studioApi.chatStream(
+        agent.id,
+        message,
+        history,
+        (event) => {
+          if (event.type === "delta")
+            patchReply((reply) => ({ ...reply, content: reply.content + event.content }));
+          else if (event.type === "tool")
+            patchReply((reply) => ({ ...reply, tools: [...(reply.tools ?? []), event.content] }));
+          else if (event.type === "reply")
+            patchReply((reply) => ({ ...reply, content: event.content, streaming: false }));
+          else
+            patchReply((reply) => ({
+              ...reply, content: `暂时无法回复：${event.content}`, streaming: false, failed: true,
+            }));
+        },
+        { model: modelOverride, signal: abort.signal },
+      );
     } catch (error) {
-      if (ticket === version.current && !isAbortError(error))
-        setMessages((current) => [
-          ...current,
-          {
-            role: "assistant",
-            content: `暂时无法回复：${errorMessage(error, "未知错误")}`,
-          },
-        ]);
+      patchReply((reply) =>
+        isAbortError(error)
+          ? { ...reply, content: reply.content || "（已停止）", streaming: false, failed: !reply.content }
+          : { ...reply, content: `暂时无法回复：${errorMessage(error, "未知错误")}`, streaming: false, failed: true },
+      );
     } finally {
       if (ticket === version.current) {
         busy.current = false;
@@ -89,6 +112,7 @@ export function useDirectChat(
     setInput,
     open,
     close,
+    stop,
     send,
   };
 }

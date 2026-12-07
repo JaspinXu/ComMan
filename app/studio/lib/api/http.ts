@@ -14,6 +14,13 @@ export async function failureMessage(response: Response): Promise<string> {
   try {
     const payload = JSON.parse(body) as { detail?: unknown };
     if (typeof payload?.detail === "string") return payload.detail;
+    // Validation errors list each problem; show their messages, never the echoed input.
+    if (Array.isArray(payload?.detail)) {
+      const problems = payload.detail
+        .map((item) => (item && typeof item === "object" && "msg" in item ? String(item.msg) : ""))
+        .filter(Boolean).slice(0, 2);
+      if (problems.length) return `请求内容不符合要求：${problems.join("；")}`;
+    }
   } catch { /* Non-JSON error responses fall back to their body. */ }
   return body.trim() || response.statusText || `请求失败（${response.status}）`;
 }

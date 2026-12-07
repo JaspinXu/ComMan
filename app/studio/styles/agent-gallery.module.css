@@ -143,4 +143,29 @@
 :where(.scope):global(.cast-slot b), :where(.scope) :global(.cast-slot b) { font-size: var(--t-xl); font-weight: 400; line-height: 1; }
 
 
+/* Compact cast: portraits become round avatars beside the name. */
+:where(.scope):global(.cast.compact .stage-head), :where(.scope) :global(.cast.compact .stage-head) { margin-bottom: 8px; }
+:where(.scope):global(.cast.compact .group-name-input), :where(.scope) :global(.cast.compact .group-name-input) { font-size: var(--t-xl); }
+:where(.scope):global(.cast.compact .cast-card), :where(.scope) :global(.cast.compact .cast-card) {
+  flex: 0 0 200px;
+  max-width: 230px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px;
+  padding-left: 7px;
+}
+:where(.scope):global(.cast.compact .cast-portrait), :where(.scope) :global(.cast.compact .cast-portrait) {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+}
+:where(.scope):global(.cast.compact .portrait-pending), :where(.scope) :global(.cast.compact .portrait-pending) { padding: 0; }
+:where(.scope):global(.cast.compact .portrait-pending b), :where(.scope) :global(.cast.compact .portrait-pending b) { font-size: var(--t-base); }
+:where(.scope):global(.cast.compact .portrait-pending small), :where(.scope) :global(.cast.compact .portrait-pending small) { display: none; }
+:where(.scope):global(.cast.compact .cast-caption), :where(.scope) :global(.cast.compact .cast-caption) { padding: 7px 9px; }
+:where(.scope):global(.cast.compact .cast-slot-item), :where(.scope) :global(.cast.compact .cast-slot-item) { flex: 0 0 auto; }
+:where(.scope):global(.cast.compact .cast-slot), :where(.scope) :global(.cast.compact .cast-slot) { min-height: 0; flex-direction: row; padding: 0 16px; }
+
 @media (max-width: 880px) { :where(.scope):global(.stage), :where(.scope) :global(.stage) { height: auto; } }

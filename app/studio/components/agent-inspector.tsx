@@ -2,7 +2,6 @@ import styles from "../styles/agent-inspector.module.css";
 import controls from "../styles/controls.module.css";
 import { useState } from "react";
 import type { InspectorTab } from "../types";
-import { apiHostLabel } from "../config/env";
 import type { InspectorProps } from "./inspector/types";
 import { IdentityTab } from "./inspector/identity-tab";
 import { MindTab } from "./inspector/mind-tab";
@@ -16,7 +15,7 @@ const tabs: { id: InspectorTab; label: string }[] = [
 ];
 
 export function AgentInspector(props: InspectorProps) {
-  const { agent, health } = props;
+  const { agent } = props;
   const [tab, setTab] = useState<InspectorTab>("identity");
   return <aside className={`sheet ${styles.scope} ${controls.scope}`}>
     <div className="sheet-head">
@@ -40,14 +39,5 @@ export function AgentInspector(props: InspectorProps) {
     {tab === "mind" && <MindTab {...props} />}
     {tab === "tools" && <ToolsTab {...props} />}
     {tab === "json" && <JsonTab {...props} />}
-
-    <div className="provider-card">
-      <div>
-        <i className={health?.live_provider_configured ? "live" : ""} aria-hidden="true" />
-        <b>{health?.provider === "soclaas" ? "SoC LaaS 已连接" : "离线模式"}</b>
-      </div>
-      <code>{apiHostLabel()} → {health?.model ?? "等待连接"}</code>
-      <p>{health?.live_provider_configured ? "真实模型推理 · SQLite 运行记录 · 本地工具边界" : "设置 SOCLAAS_API_KEY 后重启即可启用真实推理"}</p>
-    </div>
   </aside>;
 }

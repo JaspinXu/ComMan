@@ -20,11 +20,11 @@ OPERATIONS = {
 def calculate(arguments: dict[str, Any]) -> str:
     expression = str(arguments.get("expression", ""))
     if len(expression) > 200:
-        raise InvalidInputError("Expression is too long")
+        raise InvalidInputError("表达式太长（最多 200 个字符）")
 
     def bounded(value: int | float) -> int | float:
         if type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 10**100:
-            raise InvalidInputError("Arithmetic result is out of bounds")
+            raise InvalidInputError("计算结果超出范围")
         return value
 
     def evaluate(node: ast.AST) -> int | float:
@@ -39,21 +39,23 @@ def calculate(arguments: dict[str, Any]) -> str:
             left, right = evaluate(node.left), evaluate(node.right)
             if isinstance(node.op, ast.Pow):
                 if abs(right) > 64 or abs(left) > 1e6:
-                    raise InvalidInputError("Power operands are out of bounds")
+                    raise InvalidInputError("乘方的底数或指数太大")
                 if left < 0 and not float(right).is_integer():
-                    raise InvalidInputError("Only real numeric arithmetic is allowed")
+                    raise InvalidInputError("只支持实数运算")
                 return bounded(left**right)
             operation = OPERATIONS.get(type(node.op))
             if operation:
                 return bounded(operation(left, right))
-        raise InvalidInputError("Only numeric arithmetic is allowed")
+        raise InvalidInputError("只支持由数字、+ - * / // % ** 和括号组成的表达式，不能含变量或函数")
 
     try:
         tree = ast.parse(expression, mode="eval")
         if sum(1 for _ in ast.walk(tree)) > 64:
-            raise InvalidInputError("Expression has too many nodes")
-        return str(evaluate(tree))
+            raise InvalidInputError("表达式太复杂，请拆成几步计算")
+        value = evaluate(tree)
+        # 12 significant digits hide binary-float noise such as 59.99999999999999.
+        return str(value) if isinstance(value, int) else format(value, ".12g")
     except (SyntaxError, RecursionError) as exc:
-        raise InvalidInputError("Invalid arithmetic expression") from exc
+        raise InvalidInputError("算术表达式语法有误") from exc
     except ArithmeticError as exc:
         raise InvalidInputError(str(exc)) from exc

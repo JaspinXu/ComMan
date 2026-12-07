@@ -10,6 +10,7 @@
     "message",
     "tool",
     "error",
-    "complete"
+    "complete",
+    "delta"
   ]
 }

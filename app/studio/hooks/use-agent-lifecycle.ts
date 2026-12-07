@@ -37,7 +37,7 @@ export function useAgentLifecycle(
         setSelectedId(created.id);
         return true;
       } catch (e) {
-        setCreateError(errorMessage(e, "创建失败，请检查 Python 后端。"));
+        setCreateError(errorMessage(e, "创建失败，请确认后端服务已启动。"));
         return false;
       } finally {
         creating.current = false;

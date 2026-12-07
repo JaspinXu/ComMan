@@ -16,7 +16,8 @@ def health(runtime: Runtime = Depends(get_runtime)) -> HealthResponse:
         provider=runtime.provider.name,
         live_provider_configured=runtime.provider.is_live,
         model=runtime.provider.model,
-        database=str(runtime.settings.database_path),
+        # Only the file name: an absolute server path is no business of a browser.
+        database=runtime.settings.database_path.name,
         tools=runtime.tools.manifests(),
         image_provider=runtime.portrait_generator.name,
         image_generation_configured=runtime.portrait_generator.configured,

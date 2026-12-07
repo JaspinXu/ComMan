@@ -2,7 +2,7 @@ import { Profiler, memo, type ComponentProps } from "react";
 import userEvent from "@testing-library/user-event";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { ConnectedTopBar, ConnectedAgentRail, ConnectedCastStrip, ConnectedEnsemblePanel, ConnectedAgentInspector, StudioDialogs } from "../../app/studio/components/studio-connections";
+import { ConnectedTopBar, ConnectedCastStrip, ConnectedEnsemblePanel, ConnectedAgentInspector, StudioDialogs } from "../../app/studio/components/studio-connections";
 import { StudioProvider } from "../../app/studio/state/studio-provider";
 import { seedAgents } from "../../app/studio/defaults";
 
@@ -11,11 +11,6 @@ vi.mock("../../app/studio/components/top-bar", async importOriginal => {
   const original = await importOriginal<typeof import("../../app/studio/components/top-bar")>();
   const Tracked = (props: ComponentProps<typeof original.TopBar>) => <Profiler id="topbar" onRender={name => commits.push(name)}><original.TopBar {...props} /></Profiler>;
   return { ...original, TopBar: Tracked };
-});
-vi.mock("../../app/studio/components/agent-rail", async importOriginal => {
-  const original = await importOriginal<typeof import("../../app/studio/components/agent-rail")>();
-  const Tracked = (props: ComponentProps<typeof original.AgentRail>) => <Profiler id="rail" onRender={name => commits.push(name)}><original.AgentRail {...props} /></Profiler>;
-  return { ...original, AgentRail: memo(Tracked) };
 });
 vi.mock("../../app/studio/components/agent-gallery", async importOriginal => {
   const original = await importOriginal<typeof import("../../app/studio/components/agent-gallery")>();
@@ -47,11 +42,10 @@ vi.mock("../../app/studio/api", async importOriginal => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); localStorage.clear(); });
 
-it("limits persona editing to inspector and save status across six profiled feature boundaries", async () => {
+it("limits persona editing to inspector and save status across five profiled feature boundaries", async () => {
 
   const regions = {
     topbar: <ConnectedTopBar />,
-    rail: <ConnectedAgentRail />,
     cast: <ConnectedCastStrip />,
     inspector: <ConnectedAgentInspector />,
     ensemble: <ConnectedEnsemblePanel />,
@@ -70,7 +64,7 @@ it("limits persona editing to inspector and save status across six profiled feat
   await userEvent.type(screen.getByLabelText("世界观 / 判断原则"), "b");
   expect([...new Set(commits)]).toEqual(["inspector"]);
   commits.length = 0;
-  await waitFor(() => expect(screen.getByText("已保存到 SQLite")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("已保存")).toBeTruthy());
   expect([...new Set(commits)].sort()).toEqual(["inspector", "topbar"]);
 });
 

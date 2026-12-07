@@ -10,23 +10,24 @@ ComMan combines **common** and **man**: a common world, distinct personalities, 
 ![SQLite](https://img.shields.io/badge/Storage-SQLite-003B57?logo=sqlite&logoColor=white)
 
 <p align="center">
-  <img src="public/og.png" alt="ComMan · 群像 — illustrated character-agent studio concept" width="900">
+  <img src="docs/studio.png" alt="The ComMan studio: three characters answer a pricing question in turn, with calculator calls shown above their replies" width="900">
 </p>
 
-> Runs locally without an API key using a deterministic demo provider. Live model responses and portrait generation are optional. The image above is a brand illustration; the current interface is in Simplified Chinese.
+> Runs locally without an API key using a deterministic demo provider. Live model responses and portrait generation are optional. The interface is in Simplified Chinese.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Configuration](#configuration) · [Verification](#verification) · [API](#api)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Conversation quality](#conversation-quality) · [Configuration](#configuration) · [Verification](#verification) · [API](#api)
 
 ## Highlights
 
 - **Editable characters:** configure identity, profession, appearance, personality, worldview, custom attributes, and four personality dimensions.
 - **Shared conversations:** define a story background and ask the group a question; agents respond in order with access to earlier contributions.
 - **One-to-one chat:** explore an individual character's perspective in a dedicated dialog.
+- **Real tool use:** characters call a calculator, the current time, or a search over past group discussions through function calling when a question needs it. Each call is shown above the reply that used it and kept in the run record.
 - **Inspectable configuration:** view and copy the JSON behind each character, including its tool permissions.
 - **Selectable model:** choose any model the provider exposes; the choice applies to both group runs and one-to-one chat, and is recorded with the run.
 - **Light and dark appearance:** the theme is applied before first paint and remembered across reloads.
 - **Persistent run history:** inspect group prompts, backgrounds, provider/model metadata, agent replies, errors, and completion status in SQLite-backed records.
-- **Progressive responses:** receive each completed agent reply through an NDJSON event stream, with explicit failure and interruption handling.
+- **Streaming replies:** text appears as the model writes it, over an NDJSON event stream, with explicit failure and interruption handling.
 - **Optional portraits:** start with bundled/default images, then generate portraits from the character configuration when an image provider is configured.
 
 ## How it works
@@ -50,7 +51,19 @@ flowchart LR
     E --> G[SQLite run history]
 ```
 
-Each run finishes as `completed`, `failed`, or `cancelled` when execution ends, fails, or the stream is closed. The frontend also reports streams that end without a terminal event. Responses arrive as whole agent messages, rather than token-by-token output.
+Each run finishes as `completed`, `failed`, or `cancelled` when execution ends, fails, or the stream is closed. The frontend also reports streams that end without a terminal event. Replies stream as `delta` events while they are written; only the finished `message` (and any `tool` events) is stored, so the archive holds whole replies.
+
+## Conversation quality
+
+Prompts, streaming, and tool use were tuned against a fixed set of six group and three one-to-one scenarios on live SoC LaaS models, then graded by Claude Opus 5.5 with a rubric and with blind pairwise comparisons (order randomized to cancel position bias). Average rubric scores out of 5:
+
+| Model | Group, before → after | One-to-one, before → after | Pairwise (after : before) |
+| --- | --- | --- | --- |
+| qwen4:35b (default) | 1.93 → 4.60 | 1.00 → 4.75 | 9 : 0 |
+| qwen3.6:35b | 3.40 → 4.23 | 2.75 → 4.67 | 7 : 2 |
+| deepseek-v4.1-flash | 4.30 → 4.77 | 4.00 → 4.83 | — |
+
+After the changes no reply was truncated, empty, Markdown-formatted, or prefixed with the speaker's name. The method, latency figures, model choice, and known limits are in [docs/conversation-quality.md](docs/conversation-quality.md); the harness is in [`evals/`](evals/).
 
 ## Architecture
 
@@ -115,7 +128,7 @@ npm run dev
 
 Open [the studio](http://localhost:3000/). The [API documentation](http://127.0.0.1:8000/docs) and [health endpoint](http://127.0.0.1:8000/api/health) are available on port 8000.
 
-Without `SOCLAAS_API_KEY`, the interface displays **Local Engine** and uses the `persona-rule-engine` demo model. This exercises the workspace and persistence flow without making external model calls.
+Without `SOCLAAS_API_KEY`, the interface displays **本地演示** and uses the `persona-rule-engine` demo model. This exercises the workspace and persistence flow without making external model calls.
 
 ### Windows launcher
 
@@ -141,7 +154,7 @@ In PowerShell, use `Copy-Item .env.example .env`. Edit the file locally and rest
 | --- | --- |
 | `SOCLAAS_API_KEY` | Enables live model responses when set |
 | `SOCLAAS_BASE_URL` | Compatible API base URL, including its API prefix such as `/v1` |
-| `SOCLAAS_MODEL` | Default chat model available from your provider |
+| `SOCLAAS_MODEL` | Default chat model available from your provider; the example uses `qwen4:35b` |
 | `SOCLAAS_TIMEOUT` | Provider request timeout in seconds; default `90` |
 | `COMMAN_DB` | SQLite file path; new workspaces default to `data/ComMan.db` |
 | `IMAGEGEN_BASE_URL` | Optional image endpoint base URL; falls back to the chat provider URL |
@@ -161,9 +174,9 @@ Both the run API and the one-to-one chat API accept an optional `model` field. T
 | Group runs | Background, question, provider/model, status, and ordered events are persisted |
 | Active chat windows | Session-only; direct-chat messages are not stored in SQLite |
 | Conversation context | Frontend sends the latest 20 direct-chat messages or 60 group messages; the live group provider uses the latest 30 transcript entries |
-| Local tools | `current_time`, `calculator`, and a `memory` declaration, exposed through an agent-permission-checked API |
-| Automatic tool use | Tool permissions are described in prompts; the model does not execute tools during generation |
-| Memory and MCP | Run records provide history; dedicated memory retrieval and MCP transports are extension points, not implemented integrations |
+| Local tools | `current_time`, `calculator`, and `memory` (keyword search over past group replies), each limited to the characters allowed to use it |
+| Automatic tool use | Live models call permitted tools through function calling, up to three rounds per reply; the last round must answer in text |
+| MCP | Tool manifests carry `mcp://local/...` identifiers; remote MCP transports are an extension point, not an implemented integration |
 
 Local defaults remain ports 3000 and 8000. For deployment, set `NEXT_PUBLIC_API_BASE` before building the frontend and configure backend `COMMAN_CORS_ORIGINS` (set `COMMAN_CORS_ORIGIN_REGEX=` to disable the local-host regex). Hosting the frontend Worker alone does not deploy the Python backend.
 
@@ -182,7 +195,7 @@ npm run test:contract
 npm run test:e2e
 ```
 
-Backend regression coverage includes agent persistence, deletion, model selection, run completion/failure/cancellation, tool permissions, portrait configuration, and database-name compatibility. Contract tests additionally freeze OpenAPI, NDJSON events, error responses, legacy database migration, and 15 complete persona prompts. Frontend verification runs ESLint architecture boundaries, TypeScript checks, API-stream and DOM/state tests, a production build, and server-rendered page checks. Playwright adds light/dark visual baselines and editing/chat/run/archive flows. Backend development checks also run `python -m ruff check backend`, `python -m mypy`, and `lint-imports`. Install Chromium with `npx playwright install chromium` before the first browser run. Run the build before a standalone TypeScript check because vinext generates route types. These checks use offline or mocked providers; they do not validate access to a live model service.
+Backend regression coverage includes agent persistence, deletion, model selection, run completion/failure/cancellation, tool permissions, portrait configuration, and database-name compatibility. Contract tests additionally freeze OpenAPI, NDJSON events, error responses, legacy database migration, and 15 complete persona prompts. Frontend verification runs ESLint architecture boundaries, TypeScript checks, API-stream and DOM/state tests, a production build, and server-rendered page checks. Playwright adds light/dark visual baselines and editing/chat/run/archive flows. Backend development checks also run `python -m ruff check backend`, `python -m mypy`, and `lint-imports`. Install Chromium with `npx playwright install chromium` before the first browser run. Run the build before a standalone TypeScript check because vinext generates route types. These checks use offline or mocked providers (the SSE tool loop is tested against a mock transport); they do not validate access to a live model service. The live conversation eval in `evals/` does, and needs its own keys.
 
 For reproducible contract tests, use an isolated Python environment with the pinned test dependencies (OpenAPI output depends on FastAPI and Pydantic versions):
 
@@ -196,7 +209,7 @@ npm run test:contract
 npm run test:e2e
 ```
 
-On macOS/Linux, activate with `source .venv/bin/activate`. The snapshot test ignores only `info.version`; all other OpenAPI differences require review. After an intentional API change, export with `python -m scripts.export_openapi` and inspect the diff in `shared/openapi.snapshot.json`. Do not regenerate fixtures merely to make a refactor pass. Prompt fixtures and the stream golden file under `backend/tests/contract/golden/` were captured before the persona refactor; their bytes (including whitespace) are part of its regression contract.
+On macOS/Linux, activate with `source .venv/bin/activate`. The snapshot test ignores only `info.version`; all other OpenAPI differences require review. After an intentional API change, export with `python -m scripts.export_openapi` and inspect the diff in `shared/openapi.snapshot.json`. Do not regenerate fixtures merely to make a refactor pass. Prompt fixtures and the stream golden file under `backend/tests/contract/golden/` are byte-exact regression contracts. The prompt fixtures were last regenerated deliberately in the December 2026 conversation-quality round, after the new prompts were evaluated.
 
 The deprecated `backend.prompts` and `backend.imagegen.portrait_prompt` imports remain supported and emit `DeprecationWarning`; new callers should use `backend.infrastructure.prompts`. The pinned Starlette version also emits an upstream TestClient/httpx deprecation warning; it does not indicate a failed test.
 
@@ -218,11 +231,12 @@ Interactive request and response schemas are available at [`/docs`](http://127.0
 | `GET`, `PUT` | `/api/settings` | Read or update the group name |
 | `GET`, `POST` | `/api/agents` | List or create characters |
 | `PUT`, `DELETE` | `/api/agents/{id}` | Update or delete a character |
-| `POST` | `/api/agents/{id}/chat` | One-to-one reply |
+| `POST` | `/api/agents/{id}/chat` | One-to-one reply as one JSON response |
+| `POST` | `/api/agents/{id}/chat/stream` | One-to-one reply streamed as NDJSON (`delta`, `tool`, then `reply` or `error`) |
 | `POST` | `/api/agents/{id}/portrait` | Generate a character portrait |
 | `GET` | `/api/models` | List models visible to the provider |
 | `POST` | `/api/tools/{name}/execute` | Execute an authorized local tool |
-| `POST` | `/api/runs` | Start a group run and stream NDJSON events |
+| `POST` | `/api/runs` | Start a group run and stream NDJSON events (`delta` text, `tool`, `message`, `error`, `complete`) |
 | `GET` | `/api/runs` | List recent runs |
 | `GET` | `/api/runs/{id}` | Inspect a run and its ordered event trace |
 
@@ -250,7 +264,8 @@ backend/
   tests/                    Regression, contract, and hardening tests
 shared/                     Seeds, limits, enums, tools, and OpenAPI snapshot
 tests/                      Unit/DOM, SSR, TypeScript contract, browser tests
-docs/                       Architecture decision and execution evidence
+docs/                       Architecture decisions, refactor and evaluation records
+evals/                      Live conversation-quality eval (scenarios, checks, Claude judge)
 scripts/                    Local launch, verification, and contract export
 worker/                     Hosted frontend and image-handler entry point
 data/                       Local database and portraits (Git-ignored)

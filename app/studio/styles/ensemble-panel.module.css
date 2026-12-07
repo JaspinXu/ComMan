@@ -95,7 +95,8 @@
 
 :where(.scope):global(.transcript-empty), :where(.scope) :global(.transcript-empty) {
   margin: auto;
-  max-width: 44ch;
+  max-width: 34em;
+  text-wrap: balance;
   text-align: center;
   color: var(--muted);
   font-size: var(--t-sm);

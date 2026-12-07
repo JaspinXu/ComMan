@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from datetime import datetime
+from typing import Any
 
 from ...domain.run import RunEvent, RunSummary
 from .connection import utc_now
@@ -89,6 +90,23 @@ class SqliteRunRepository:
             completed_at=datetime.fromisoformat(row["completed_at"]) if row["completed_at"] else None,
             events=events,
         )
+
+    def search_messages(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
+        """Recent agent replies matching any keyword of `query`, most keywords matched first (memory tool)."""
+        keywords = [word for word in query.replace("，", " ").replace(",", " ").split() if word][:6]
+        if not keywords:
+            return []
+        escaped = ["%" + word.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%" for word in keywords]
+        score = " + ".join("(e.content LIKE ? ESCAPE '!')" for _ in escaped)
+        with self.database.read() as db:
+            rows = db.execute(
+                f"SELECT e.agent_name, e.content, e.created_at, r.prompt, ({score}) AS hits "
+                "FROM run_events e JOIN runs r ON r.id = e.run_id "
+                f"WHERE e.type = 'message' AND ({score.replace(' + ', ' OR ')}) "
+                "ORDER BY hits DESC, e.id DESC LIMIT ?",
+                (*escaped, *escaped, limit),
+            ).fetchall()
+        return [{key: row[key] for key in ("agent_name", "content", "created_at", "prompt")} for row in rows]
 
     def delete_runs_before(self, cutoff: datetime) -> int:
         with self.database.write() as db:

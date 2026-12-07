@@ -17,6 +17,12 @@ export function IdentityTab({ agent, agentCount, health, generatingPortrait, por
   }
   return <div className="sheet-body">
       <AgentPortrait agent={agent} className="sheet-portrait" alt={`${agent.name}，${agent.role}`} width={1024} height={1280} sizes="(max-width: 880px) 100vw, 312px" fallback={<p className="sheet-portrait">尚未生成形象</p>} />
+      <div className="identity-grid">
+        <label className="field"><span>姓名</span><input required maxLength={limits.agent.nameMax} value={agent.name} onChange={(event) => onUpdate({ name: event.target.value })} /></label>
+        <label className="field"><span>英文名</span><input required maxLength={limits.agent.nameMax} value={agent.englishName} onChange={(event) => onUpdate({ englishName: event.target.value })} /></label>
+        <label className="field"><span>头像字</span><input required maxLength={limits.agent.initialsMax} value={agent.initials} onChange={(event) => onUpdate({ initials: event.target.value })} /></label>
+        <label className="field"><span>代表色</span><input type="color" value={agent.color} onChange={(event) => onUpdate({ color: event.target.value })} /></label>
+      </div>
       <label className="field"><span>角色 / 职业</span><input maxLength={limits.agent.roleMax} value={agent.role} onChange={(event) => onUpdate({ role: event.target.value })} /></label>
       <label className="field"><span>外观与服装</span><textarea maxLength={limits.agent.outfitMax} value={agent.outfit} onChange={(event) => onUpdate({ outfit: event.target.value })} /></label>
       <label className="field"><span>性格</span><textarea maxLength={limits.agent.quoteMax} value={agent.quote} onChange={(event) => onUpdate({ quote: event.target.value })} /></label>

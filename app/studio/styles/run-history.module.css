@@ -18,14 +18,6 @@
 :where(.scope):global(.archive-head h1), :where(.scope) :global(.archive-head h1) { font-size: var(--t-2xl); }
 :where(.scope):global(.archive-head p), :where(.scope) :global(.archive-head p) { margin-top: 5px; color: var(--muted); font-size: var(--t-sm); }
 :where(.scope):global(.archive-tools), :where(.scope) :global(.archive-tools) { display: flex; align-items: center; gap: 10px; }
-:where(.scope):global(.provenance), :where(.scope) :global(.provenance) {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--t-xs);
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  padding: 5px 8px;
-}
 :where(.scope):global(.archive-tools > button), :where(.scope) :global(.archive-tools > button) {
   border: 1px solid var(--line-strong);
   border-radius: var(--r-control);

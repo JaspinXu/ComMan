@@ -6,6 +6,13 @@ import type { AgentIdentity, EnsembleLine } from "../types";
 import { errorMessage } from "../lib/errors";
 import limits from "../config/limits";
 
+/** Ends any half-streamed reply: keeps text that arrived, drops an empty placeholder. */
+function settle(lines: EnsembleLine[]): EnsembleLine[] {
+  return lines
+    .filter((line) => !(line.streaming && !line.content.trim() && !line.tools?.length))
+    .map((line) => (line.streaming ? { ...line, streaming: false } : line));
+}
+
 export function useEnsemble(
   agents: AgentIdentity[],
   modelOverride: string | undefined,
@@ -39,8 +46,8 @@ export function useEnsemble(
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Replies arrive whole and in order, so the next speaker is the one after the
-  // last reply received. That is enough to name who the group is waiting on.
+  // Agents reply in order, so the speaker is the one after the last finished
+  // reply. That is enough to name who the group is waiting on.
   const speaking = running
     ? (agents.find((agent) => agent.id === order[speakingIndex]) ?? null)
     : null;
@@ -58,7 +65,7 @@ export function useEnsemble(
     const prompt = question.trim();
     if (!background || !prompt || abortRef.current) return;
     const history = conversation.filter(
-      (line) => line.speaker_type !== "system",
+      (line) => line.speaker_type !== "system" && line.content.trim(),
     );
     const agentIds = agents.map((agent) => agent.id);
     setConversation((current) => [
@@ -78,25 +85,26 @@ export function useEnsemble(
         agentIds,
         history,
         (runEvent) => {
-          if (runEvent.type === "message") {
-            setConversation((current) => [
-              ...current,
-              {
-                speaker_type: "agent",
-                agent_id: runEvent.agent_id ?? undefined,
-                name: runEvent.agent_name ?? "Agent",
-                content: runEvent.content,
-              },
-            ]);
-            setSpeakingIndex((current) => current + 1);
+          if (runEvent.type === "delta" || runEvent.type === "tool" || runEvent.type === "message") {
+            const agentId = runEvent.agent_id ?? "";
+            setConversation((current) => {
+              const last = current[current.length - 1];
+              const live = last?.streaming && last.agent_id === agentId ? last : null;
+              const base: EnsembleLine = live ?? {
+                speaker_type: "agent", agent_id: agentId, name: runEvent.agent_name ?? "Agent", content: "", streaming: true,
+              };
+              const next: EnsembleLine =
+                runEvent.type === "delta" ? { ...base, content: base.content + runEvent.content }
+                  : runEvent.type === "tool" ? { ...base, tools: [...(base.tools ?? []), runEvent.content] }
+                    // The stored message is authoritative: it replaces the preview text.
+                    : { ...base, content: runEvent.content, streaming: false };
+              return live ? [...current.slice(0, -1), next] : [...current, next];
+            });
+            if (runEvent.type === "message") setSpeakingIndex((current) => current + 1);
           } else if (runEvent.type === "error") {
             setConversation((current) => [
-              ...current,
-              {
-                speaker_type: "system",
-                name: "系统",
-                content: runEvent.content,
-              },
+              ...settle(current),
+              { speaker_type: "system", name: "系统", content: runEvent.content },
             ]);
           }
         },
@@ -104,7 +112,7 @@ export function useEnsemble(
       );
     } catch (error) {
       setConversation((current) => [
-        ...current,
+        ...settle(current),
         {
           speaker_type: "system",
           name: "系统",
@@ -115,6 +123,7 @@ export function useEnsemble(
       ]);
     } finally {
       abortRef.current = null;
+      setConversation(settle);
       setRunning(false);
     }
   }, [

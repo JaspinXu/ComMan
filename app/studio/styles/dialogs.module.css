@@ -169,6 +169,13 @@
   line-height: 1.7;
 }
 :where(.scope):global(.bubble.pending), :where(.scope) :global(.bubble.pending) { opacity: 0.6; }
+:where(.scope):global(.bubble.failed p), :where(.scope) :global(.bubble.failed p) {
+  background: var(--danger-wash);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-family: var(--sans);
+  font-size: var(--t-base);
+}
 
 :where(.scope):global(.chat-composer), :where(.scope) :global(.chat-composer) {
   display: grid;

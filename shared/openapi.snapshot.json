@@ -395,7 +395,8 @@
               "message",
               "tool",
               "error",
-              "complete"
+              "complete",
+              "delta"
             ],
             "title": "Type",
             "type": "string"
@@ -903,6 +904,54 @@
           }
         },
         "summary": "Direct Chat"
+      }
+    },
+    "/api/agents/{agent_id}/chat/stream": {
+      "post": {
+        "description": "Stream a one-to-one reply as NDJSON: `delta` and `tool` lines, then `reply` or `error`.",
+        "operationId": "direct_chat_stream_api_agents__agent_id__chat_stream_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "title": "Agent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Direct Chat Stream"
       }
     },
     "/api/agents/{agent_id}/portrait": {

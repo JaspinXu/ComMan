@@ -57,7 +57,6 @@
   --shadow-pop: 0 24px 60px -18px rgb(20 24 26 / 45%);
 
   --topbar-h: 60px;
-  --rail-w: 236px;
   --sheet-w: 344px;
 }
 
@@ -125,9 +124,40 @@ button:disabled { cursor: not-allowed; }
   flex-direction: column;
 }
 
+/* Spoken text keeps the line breaks the speaker wrote. */
+.turn-body p, .bubble p, .run-event p, .run-background p, .run-question p { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-@media (max-width: 1240px) { :root { --rail-w: 208px; --sheet-w: 318px; } }
-@media (max-width: 1040px) { :root { --rail-w: 64px; } }
+/* A reply still being written ends in a soft caret. */
+.typing::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--live);
+  border-radius: 1px;
+  animation: caret 1s steps(2, jump-none) infinite;
+}
+@keyframes caret { from { opacity: 1; } to { opacity: 0.15; } }
+
+/* Tools a reply used: quiet notes above the text, not part of what was said. */
+.tool-uses { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.tool-uses li {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 9px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tool-uses li::before { content: "⚙ "; opacity: 0.7; }
+
+
+@media (max-width: 1240px) { :root { --sheet-w: 318px; } }
 @media (max-width: 880px) { .app-shell { height: auto; overflow: visible; } }
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -37,13 +37,13 @@ describe("persona UI behavior", () => {
     render(<CastStrip groupName="产品共创小组" agents={seedAgents} selectedId={agent.id} health={null} generatingPortraits={[]} portraitErrors={{}} onGroupNameChange={noop} onGroupNameCommit={noop} onSelect={noop} onChat={noop} onCreate={noop} />);
     fireEvent.change(screen.getByLabelText("团体名称"), { target: { value: "团队" } });
     expect(noop).toHaveBeenCalledWith("团队");
-    fireEvent.click(screen.getByRole("button", { name: `与 ${agent.name} 进行一对一对话` }));
+    fireEvent.click(screen.getByRole("button", { name: `与 ${agent.name} 单独聊天` }));
     expect(noop).toHaveBeenCalledWith(agent.id);
-    expect(screen.getAllByText("1v1 对话")).toHaveLength(3);
+    expect(screen.getAllByText("单聊")).toHaveLength(3);
     expect(screen.getByRole("button", { name: /添加新人物/ })).toBeTruthy();
     for (const text of ["导出全部配置", "服务端透明持久化", "没有隐藏人格层", "MULTI-AGENT COMPOSITION STUDIO"]) expect(screen.queryByText(text)).toBeNull();
   });
-  it("navigates to the SQLite archive", () => {
+  it("navigates to the run archive", () => {
     render(<TopBar health={null} activeView="studio" saveState="idle" onViewChange={noop} />);
     fireEvent.click(screen.getByRole("button", { name: "运行记录" }));
     expect(noop).toHaveBeenCalledWith("runs");
@@ -51,7 +51,7 @@ describe("persona UI behavior", () => {
     for (const text of ["场景库", "需求探索", "方案设计", "观点辩论", "风险评审"]) expect(screen.queryByText(text)).toBeNull();
     cleanup();
     render(<RunHistory runs={[]} selectedRun={null} loading={false} error="" onSelect={noop} onRefresh={noop} />);
-    expect(screen.getByText("ARCHIVE / SQLITE")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "运行记录" })).toBeTruthy();
     expect(screen.getByText("还没有运行记录")).toBeTruthy();
   });
   it("preserves accessible dialog names, field limits, Escape and chat backdrop behavior", () => {
@@ -62,10 +62,17 @@ describe("persona UI behavior", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(close).toHaveBeenCalledTimes(1);
     cleanup(); close.mockClear();
-    const { container } = render(<ChatDialog agent={agent} messages={[]} input="" chatting={false} onInputChange={noop} onClose={close} onSubmit={noop} />);
+    const { container } = render(<ChatDialog agent={agent} messages={[]} input="" chatting={false} onInputChange={noop} onClose={close} onStop={noop} onSubmit={noop} />);
     fireEvent.click(container.firstChild!);
     expect(close).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "发送" }).hasAttribute("disabled")).toBe(true);
+    cleanup();
+    const stop = vi.fn();
+    render(<ChatDialog agent={agent} messages={[{ role: "user", content: "多少？" }, { role: "assistant", content: "大约", streaming: true, tools: ["计算器（12*5） → 60"] }]} input="" chatting={true} onInputChange={noop} onClose={close} onStop={stop} onSubmit={noop} />);
+    expect(screen.getByRole("list", { name: "用到的工具" }).textContent).toContain("计算器（12*5） → 60");
+    expect(screen.getByText("大约").className).toBe("typing");
+    fireEvent.click(screen.getByRole("button", { name: "停止" }));
+    expect(stop).toHaveBeenCalledTimes(1);
     cleanup();
     render(<ConfirmDialog title="删除" body="确认" confirmLabel="确认删除" busy={true} onCancel={close} onConfirm={noop} />);
     expect(screen.getByRole("alertdialog", { name: "删除" })).toBeTruthy();

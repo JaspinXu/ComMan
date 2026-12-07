@@ -10,10 +10,22 @@ from uuid import uuid4
 from ..core.errors import InvalidInputError, UpstreamError, public_message
 from ..core.limits import LIMITS
 from ..core.logging import request_id
+from ..domain.reply import ReplyDelta, ToolUse
 from ..domain.run import RunEvent, RunEventType, RunRequest
 from ..ports.llm import LLMProvider
 from ..ports.repositories import Repository
 from .sync import run_sync
+
+
+def tool_summary(use: ToolUse) -> str:
+    """One readable line for the transcript and archive, e.g. `计算器（18/(1-0.7)） → 60`."""
+    label = use.label or use.name
+    arguments = "，".join(str(value) for value in use.arguments.values() if str(value).strip())
+    head = f"{label}（{arguments}）" if arguments else label
+    first_line = use.result.strip().splitlines()[0].rstrip("：:") if use.result.strip() else ""
+    if len(first_line) > 60:
+        first_line = first_line[:59] + "…"
+    return f"{head} → {first_line}" if first_line else head
 
 
 class Orchestrator:
@@ -78,14 +90,52 @@ class Orchestrator:
             transcript.append({"agent_id": "", "name": "用户", "content": request.prompt})
             generated_count = 0
             for order, agent in enumerate(agents, start=1):
-                remaining = max(0.0, deadline - asyncio.get_running_loop().time()) if deadline else None
+                parts: list[str] = []
+                chunks = self.provider.stream_group_reply(
+                    agent, request.background, request.prompt, transcript, model=model
+                )
                 try:
-                    content = await asyncio.wait_for(
-                        self.provider.generate(agent, request.background, request.prompt, transcript, model=model),
-                        timeout=remaining,
-                    )
-                except TimeoutError as exc:
-                    raise UpstreamError("Run exceeded its configured time budget") from exc
+                    while True:
+                        remaining = max(0.0, deadline - asyncio.get_running_loop().time()) if deadline else None
+                        try:
+                            # In-task timeout: wait_for would run each step in its own task,
+                            # which races with stream cancellation when the client disconnects.
+                            async with asyncio.timeout(remaining):
+                                chunk = await anext(chunks)
+                        except StopAsyncIteration:
+                            break
+                        except TimeoutError as exc:
+                            raise UpstreamError("Run exceeded its configured time budget") from exc
+                        if isinstance(chunk, ReplyDelta):
+                            parts.append(chunk.text)
+                            # Deltas are a live preview; only the final message is persisted.
+                            yield RunEvent(
+                                run_id=run_id,
+                                sequence=sequence + 1,
+                                type="delta",
+                                agent_id=agent.id,
+                                agent_name=agent.name,
+                                content=chunk.text,
+                                created_at=datetime.now(timezone.utc),
+                            )
+                        else:
+                            yield await event(
+                                "tool",
+                                tool_summary(chunk),
+                                agent_id=agent.id,
+                                agent_name=agent.name,
+                                metadata={
+                                    "tool": chunk.name,
+                                    "arguments": chunk.arguments,
+                                    "result": chunk.result,
+                                    "ok": chunk.ok,
+                                },
+                            )
+                finally:
+                    await chunks.aclose()
+                content = "".join(parts).strip()
+                if not content:
+                    raise UpstreamError("模型没有返回任何内容")
                 transcript.append({"agent_id": agent.id, "name": agent.name, "content": content})
                 generated_count += 1
                 yield await event(

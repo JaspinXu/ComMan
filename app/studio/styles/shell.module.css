@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--sheet-w);
+  grid-template-columns: minmax(0, 1fr) var(--sheet-w);
   grid-template-rows: minmax(0, 1fr);
 }
 

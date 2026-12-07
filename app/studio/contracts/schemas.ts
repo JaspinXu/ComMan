@@ -5,7 +5,7 @@ import enums from "@/shared/enums.json";
 const A = limits.agent;
 
 export const RUN_STATUSES = enums.runStatus as ["running", "completed", "failed", "cancelled"];
-export const RUN_EVENT_TYPES = enums.runEventType as ["status", "message", "tool", "error", "complete"];
+export const RUN_EVENT_TYPES = enums.runEventType as ["status", "message", "tool", "error", "complete", "delta"];
 
 export const SlidersSchema = z.object({
   autonomy: z.number().int().min(0).max(100),
@@ -81,10 +81,12 @@ const RunEventBase = z.object({
   created_at: z.string().optional(),
 });
 
-/** 可辨识联合：message 事件一定带 agent 信息 */
+/** Discriminated union: message and delta events always name their agent. */
 export const RunEventSchema = z.discriminatedUnion("type", [
   RunEventBase.extend({ type: z.literal("status") }),
   RunEventBase.extend({ type: z.literal("message"), agent_id: z.string(), agent_name: z.string() }),
+  // Live text preview of the reply in progress; never stored in the archive.
+  RunEventBase.extend({ type: z.literal("delta"), agent_id: z.string(), agent_name: z.string() }),
   RunEventBase.extend({ type: z.literal("tool") }),
   RunEventBase.extend({ type: z.literal("error") }),
   RunEventBase.extend({ type: z.literal("complete") }),
@@ -106,6 +108,12 @@ export const DirectChatResponseSchema = z.object({
   agent_id: z.string(),
   agent_name: z.string(),
   reply: z.string(),
+});
+
+export const ChatStreamEventSchema = z.object({
+  type: z.enum(["delta", "tool", "reply", "error"]),
+  content: z.string(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const ApiErrorSchema = z.object({ detail: z.string() });

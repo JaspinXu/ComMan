@@ -55,3 +55,7 @@ yarn-error.log*
 /output/
 /playwright-report/
 /test-results/
+
+# Conversation eval outputs (model transcripts; summaries live in docs/)
+/evals/results/
+/.playwright-mcp/

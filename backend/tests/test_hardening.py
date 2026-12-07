@@ -20,7 +20,7 @@ from backend.models import RunEvent, RunRequest
 from backend.orchestrator import Orchestrator
 from backend.providers import ProviderError, SoCLaaSProvider
 from backend.runtime import build_runtime
-from backend.tests.contract.support import RUN_REQUEST, ContractTestCase
+from backend.tests.contract.support import RUN_REQUEST, ContractTestCase, persisted, raising_stream, slow_stream
 from backend.tools import ToolRegistry
 
 
@@ -41,9 +41,11 @@ class HardeningTest(ContractTestCase):
         self.assertIsNone(self.runtime.repository.get_agent("linxi"))
 
     def test_stream_sanitizes_programming_and_database_errors(self):
-        for method in ["generate", "create_run"]:
-            target = self.runtime.provider if method == "generate" else self.runtime.repository
-            with patch.object(target, method, side_effect=RuntimeError("SECRET server path")):
+        for method in ["stream_group_reply", "create_run"]:
+            target = self.runtime.provider if method == "stream_group_reply" else self.runtime.repository
+            failure = RuntimeError("SECRET server path")
+            effect = raising_stream(failure) if method == "stream_group_reply" else failure
+            with patch.object(target, method, side_effect=effect):
                 response = self.client.post("/api/runs", json=RUN_REQUEST)
             events = [json.loads(line) for line in response.content.splitlines()]
             self.assertEqual(events[-1]["type"], "error")
@@ -58,7 +60,8 @@ class HardeningTest(ContractTestCase):
             self.assertIn("request_id", response.json())
 
     def test_event_pagination_keeps_default_full_response(self):
-        events = [json.loads(line) for line in self.client.post("/api/runs", json=RUN_REQUEST).content.splitlines()]
+        streamed = self.client.post("/api/runs", json=RUN_REQUEST).content.splitlines()
+        events = persisted([json.loads(line) for line in streamed])
         url = "/api/runs/" + events[0]["run_id"]
         self.assertEqual(self.client.get(url).json()["events"], events)
         self.assertEqual(self.client.get(url + "?after_sequence=1&limit=2").json()["events"], events[1:3])
@@ -141,11 +144,7 @@ class HardeningTest(ContractTestCase):
 
     def test_run_time_budget_persists_failure(self):
         async def collect():
-            async def slow(*args, **kwargs):
-                await asyncio.sleep(1)
-                return "too late"
-
-            with patch.object(self.runtime.provider, "generate", side_effect=slow):
+            with patch.object(self.runtime.provider, "stream_group_reply", side_effect=slow_stream(seconds=1)):
                 service = Orchestrator(self.runtime.repository, self.runtime.provider, timeout_seconds=0.01)
                 return [event async for event in service.run(RunRequest(background="context", agent_ids=["linxi"]))]
 
@@ -294,7 +293,7 @@ class HardeningTest(ContractTestCase):
 
     def test_stream_error_logs_carry_request_id(self):
         with self.assertLogs("backend.application.run_service", level="ERROR") as captured:
-            with patch.object(self.runtime.provider, "generate", side_effect=RuntimeError("private")):
+            with patch.object(self.runtime.provider, "stream_group_reply", side_effect=raising_stream(RuntimeError("private"))):
                 response = self.client.post("/api/runs", json=RUN_REQUEST, headers={"X-Request-ID": "test-correlation"})
         self.assertEqual(response.headers["X-Request-ID"], "test-correlation")
         self.assertEqual(captured.records[0].request_id, "test-correlation")

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from ..core.limits import ENUMS, LIMITS
 
-RunEventType = Literal["status", "message", "tool", "error", "complete"]
+RunEventType = Literal["status", "message", "tool", "error", "complete", "delta"]
 RUN_STATUSES: tuple[str, ...] = tuple(ENUMS["runStatus"])
 TERMINAL_EVENT_TYPES = frozenset({"complete", "error"})
 # Keep static type checking while fail-fast detecting cross-language enum drift.

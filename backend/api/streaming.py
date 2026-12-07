@@ -2,12 +2,13 @@ import json
 import logging
 from collections.abc import AsyncIterator
 
+from pydantic import BaseModel
+
 from ..core.errors import public_message
 from ..core.logging import request_id
-from ..domain.run import RunEvent
 
 
-async def ndjson(events: AsyncIterator[RunEvent]) -> AsyncIterator[str]:
+async def ndjson(events: AsyncIterator[BaseModel]) -> AsyncIterator[str]:
     try:
         async for event in events:
             yield json.dumps(event.model_dump(mode="json"), ensure_ascii=False) + "\n"

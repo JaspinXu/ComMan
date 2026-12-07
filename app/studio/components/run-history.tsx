@@ -3,7 +3,8 @@ import { memo } from "react";
 import styles from "../styles/run-history.module.css";
 import controls from "../styles/controls.module.css";
 import { useMemo, useState } from "react";
-import type { RunSummary } from "../types";
+import type { RunEvent, RunSummary } from "../types";
+import { ToolUses } from "./ui/tool-uses";
 
 type Props = {
   runs: RunSummary[];
@@ -32,19 +33,33 @@ const filters = [
   ...enums.runStatus.filter((status) => status !== "running").map((id) => ({ id, label: statusLabels[id] })),
 ];
 
+type SpokenLine = { key: string; type: "message" | "error"; speaker?: string | null; content: string; tools: string[] };
+
+/** Messages and errors in order, each carrying the tools its speaker used just before it. */
+function spokenLines(events: RunEvent[]): SpokenLine[] {
+  const lines: SpokenLine[] = [];
+  let tools: string[] = [];
+  for (const event of events) {
+    if (event.type === "tool") tools.push(event.content);
+    if (event.type !== "message" && event.type !== "error") continue;
+    lines.push({ key: `${event.sequence}-${event.type}`, type: event.type, speaker: event.agent_name, content: event.content, tools });
+    tools = [];
+  }
+  return lines;
+}
+
 export const RunHistory = memo(function RunHistory({ runs, selectedRun, loading, error, onSelect, onRefresh }: Props) {
   const [filter, setFilter] = useState("all");
   const visible = useMemo(() => filter === "all" ? runs : runs.filter((run) => run.status === filter), [runs, filter]);
-  const transcript = selectedRun?.events.filter((event) => event.type === "message" || event.type === "error" || event.type === "tool") ?? [];
+  const transcript = useMemo(() => spokenLines(selectedRun?.events ?? []), [selectedRun]);
 
   return <section className={`archive ${styles.scope} ${controls.scope}`}>
     <header className="archive-head">
       <div>
         <h1>运行记录</h1>
-        <p>每次多 Agent 对话的背景、问题、模型和发言均从 SQLite 读取。</p>
+        <p>每一轮群聊的背景、问题、模型、发言和用到的工具都会留在这里。</p>
       </div>
       <div className="archive-tools">
-        <code className="provenance">ARCHIVE / SQLITE</code>
         <button type="button" onClick={onRefresh} disabled={loading}>{loading ? "读取中…" : "刷新记录"}</button>
       </div>
     </header>
@@ -101,11 +116,12 @@ export const RunHistory = memo(function RunHistory({ runs, selectedRun, loading,
           </section>
           <div className="run-transcript">{transcript.length === 0
             ? <p className="run-detail-hint">这条记录没有可展示的发言。</p>
-            : transcript.map((event, index) => <div className={`run-event ${event.type}`} key={event.id ?? `${event.sequence}-${index}`}>
-              <span>{event.agent_name?.slice(0, 1) ?? (event.type === "error" ? "!" : "·")}</span>
+            : transcript.map((line) => <div className={`run-event ${line.type}`} key={line.key}>
+              <span>{line.speaker?.slice(0, 1) ?? "!"}</span>
               <div>
-                <small>{event.agent_name ?? (event.type === "error" ? "系统错误" : "工具")}</small>
-                <p>{event.content}</p>
+                <small>{line.speaker ?? "系统错误"}</small>
+                <ToolUses tools={line.tools} />
+                <p>{line.content}</p>
               </div>
             </div>)}</div>
         </>}

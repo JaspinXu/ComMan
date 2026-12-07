@@ -1,20 +1,20 @@
 [
   {
     "id": "current_time",
-    "label": "Current Time",
-    "description": "返回当前 UTC 时间。",
+    "label": "查看时间",
+    "description": "查询当前的 UTC 日期、时间和星期；只在问题涉及今天、现在或时间计算时使用。",
     "uri": "mcp://local/current_time"
   },
   {
     "id": "calculator",
-    "label": "Calculator",
-    "description": "计算只包含数字和基础运算符的表达式。",
+    "label": "计算器",
+    "description": "精确计算算术表达式（数字、+ - * / // % ** 和括号）；需要具体数字结果时使用。",
     "uri": "mcp://local/calculator"
   },
   {
     "id": "memory",
-    "label": "Memory",
-    "description": "声明该 Agent 可以读写项目持久化记忆。",
+    "label": "翻看记录",
+    "description": "用一两个关键词检索以前几轮群聊里的发言；只在需要回忆之前讨论过的内容时使用。",
     "uri": "mcp://local/memory"
   }
 ]

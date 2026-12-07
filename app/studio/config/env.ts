@@ -7,7 +7,6 @@ export function apiBase(): string {
 }
 
 export const apiDocsUrl = () => `${apiBase()}/docs`;
-export const apiHostLabel = () => process.env.NEXT_PUBLIC_API_BASE ? new URL(apiBase()).host : "Python :8000";
 
 /** Public browser token for personal deployments; it is not a secret. */
 export function apiHeaders(initial?: HeadersInit): Headers {

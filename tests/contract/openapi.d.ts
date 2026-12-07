@@ -91,6 +91,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/agents/{agent_id}/chat/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Direct Chat Stream
+         * @description Stream a one-to-one reply as NDJSON: `delta` and `tool` lines, then `reply` or `error`.
+         */
+        post: operations["direct_chat_stream_api_agents__agent_id__chat_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/agents/{agent_id}/portrait": {
         parameters: {
             query?: never;
@@ -353,7 +373,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "status" | "message" | "tool" | "error" | "complete";
+            type: "status" | "message" | "tool" | "error" | "complete" | "delta";
         };
         /** RunRequest */
         RunRequest: {
@@ -644,6 +664,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DirectChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    direct_chat_stream_api_agents__agent_id__chat_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

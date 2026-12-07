@@ -1,4 +1,5 @@
 import seed from "@/shared/seed-agents.json";
+import sharedTools from "@/shared/tools.json";
 import { AgentSchema } from "./contracts/schemas";
 import type { Agent, NewAgentDraft, Sliders, ToolManifest } from "./types";
 
@@ -6,11 +7,8 @@ export const defaultGroupName = "产品共创小组";
 
 export const seedAgents: Agent[] = AgentSchema.array().parse(seed);
 
-export const fallbackTools: ToolManifest[] = [
-  { id: "current_time", label: "Current Time", description: "返回当前 UTC 时间", uri: "mcp://local/current_time" },
-  { id: "calculator", label: "Calculator", description: "安全算术计算", uri: "mcp://local/calculator" },
-  { id: "memory", label: "Memory", description: "持久化运行记忆", uri: "mcp://local/memory" },
-];
+// The manifest the backend registry reports, so the inspector works before bootstrap.
+export const fallbackTools: ToolManifest[] = sharedTools;
 
 export const sliderLabels: Record<keyof Sliders, string> = {
   autonomy: "自主性",
@@ -27,4 +25,4 @@ export const blankAgent: NewAgentDraft = {
   color: "#6b5cff",
 };
 
-export const defaultStoryBackground = "三位成员正在共同参与一次开放讨论。他们拥有不同专业背景，可以互相补充、追问或反驳，并需要在保留各自立场的同时推动讨论向前发展。";
+export const defaultStoryBackground = "几位成员正在共同参与一次开放讨论。他们拥有不同专业背景，可以互相补充、追问或反驳，并需要在保留各自立场的同时推动讨论向前发展。";

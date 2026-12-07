@@ -80,7 +80,7 @@ class Runtime:
 def build_runtime(settings: Settings | None = None) -> Runtime:
     resolved = settings or Settings.from_env()
     repository = SqliteRepository(resolved.database_path)
-    tools = ToolRegistry()
+    tools = ToolRegistry(recall=repository.search_messages)
     provider = build_provider(resolved, tools)
     generator = PortraitGenerator(resolved)
     agents = AgentService(repository, FileImageStore(resolved.agent_image_path), resolved.default_portrait_url)

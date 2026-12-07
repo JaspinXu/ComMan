@@ -1,7 +1,7 @@
 import type { InspectorProps } from "./types";
 export function ToolsTab({ agent, tools, onUpdate }: InspectorProps) {
   return <div className="sheet-body">
-      <p className="tool-count"><b>{agent.tools.length}</b> 个能力已授权，边界由 Python 工具注册表决定。</p>
+      <p className="tool-count"><b>{agent.tools.length}</b> 个工具已允许。发言时人物会自己判断要不要用，用过的工具会显示在那条发言上方。</p>
       <div className="tool-list">{tools.map((tool) => {
         const enabled = agent.tools.includes(tool.id);
         return <button

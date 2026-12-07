@@ -10,6 +10,7 @@ export type StudioSettings  = z.infer<typeof S.StudioSettingsSchema>;
 export type ModelOption     = z.infer<typeof S.ModelOptionSchema>;
 export type RunEvent        = z.infer<typeof S.RunEventSchema>;
 export type RunSummary      = z.infer<typeof S.RunSummarySchema>;
+export type ChatStreamEvent = z.infer<typeof S.ChatStreamEventSchema>;
 export type RunStatus       = RunSummary["status"];
 export type RunEventType    = RunEvent["type"];
 
@@ -20,13 +21,16 @@ export type SaveState     = "idle" | "saving" | "saved" | "error";
 export type Theme         = "light" | "dark";
 export type Connection    = "online" | "offline" | "degraded";
 
-export type ChatMessage   = { role: "user" | "assistant"; content: string };
+/** `tools` lists tool calls behind a reply; `streaming` marks text still arriving. */
+export type ChatMessage   = { role: "user" | "assistant"; content: string; tools?: string[]; streaming?: boolean; failed?: boolean };
 
 export type EnsembleLine  = {
   speaker_type: "user" | "agent" | "system";
   name: string;
   content: string;
   agent_id?: string;
+  tools?: string[];
+  streaming?: boolean;
 };
 
 /** What the cast and ensemble display; persona text stays in the workspace. */

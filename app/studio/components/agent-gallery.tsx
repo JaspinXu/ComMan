@@ -12,6 +12,8 @@ type Props = {
   selectedId: string;
   health: Health | null;
   speakingId?: string;
+  /** Once a conversation starts, the cast shrinks to a row of chips to give the talk room. */
+  compact?: boolean;
   generatingPortraits: string[];
   portraitErrors: Record<string, string>;
   onGroupNameChange: (value: string) => void;
@@ -22,10 +24,10 @@ type Props = {
 };
 
 export const CastStrip = memo(function CastStrip({
-  groupName, agents, selectedId, health, speakingId, generatingPortraits, portraitErrors,
+  groupName, agents, selectedId, health, speakingId, compact = false, generatingPortraits, portraitErrors,
   onGroupNameChange, onGroupNameCommit, onSelect, onChat, onCreate,
 }: Props) {
-  return <div className={`cast ${styles.scope} ${controls.scope}`}>
+  return <div className={`cast ${compact ? "compact" : ""} ${styles.scope} ${controls.scope}`}>
     <div className="stage-head">
       <input
         className="group-name-input"
@@ -38,7 +40,7 @@ export const CastStrip = memo(function CastStrip({
       />
       <div className="stage-meta">
         <p>{agents.length} 人在场，{health ? "后端在线" : "等待后端"}</p>
-        <p>点击名称即可编辑；运行与发言持久化到 SQLite。</p>
+        <p>群聊会存进运行记录，单聊不留存。</p>
       </div>
     </div>
 
@@ -57,7 +59,7 @@ export const CastStrip = memo(function CastStrip({
             <strong>{agent.name}</strong>
             <small>{agent.role}</small>
           </span>
-          <button type="button" className="ghost-button" onClick={() => onChat(agent.id)} aria-label={`与 ${agent.name} 进行一对一对话`}>1v1 对话</button>
+          <button type="button" className="ghost-button" onClick={() => onChat(agent.id)} aria-label={`与 ${agent.name} 单独聊天`}>单聊</button>
         </div>
       </li>;
     })}

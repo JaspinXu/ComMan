@@ -3,6 +3,7 @@ import { memo } from "react";
 import { Dialog } from "./ui/dialog";
 import { SubmitTextarea } from "./ui/submit-textarea";
 import { AgentPortrait } from "./ui/agent-portrait";
+import { ToolUses } from "./ui/tool-uses";
 import limits from "../config/limits";
 import { useStickToBottom } from "../hooks";
 import type { Agent, ChatMessage, NewAgentDraft } from "../types";
@@ -73,31 +74,34 @@ type ChatProps = {
   chatting: boolean;
   onInputChange: (value: string) => void;
   onClose: () => void;
+  onStop: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
-export function ChatDialog({ agent, messages, input, chatting, onInputChange, onClose, onSubmit }: ChatProps) {
-  const streamRef = useStickToBottom<HTMLDivElement>(messages.length + (chatting ? 0.5 : 0));
+export function ChatDialog({ agent, messages, input, chatting, onInputChange, onClose, onStop, onSubmit }: ChatProps) {
+  const last = messages[messages.length - 1];
+  const streamRef = useStickToBottom<HTMLDivElement>(
+    `${messages.length}:${last?.content.length ?? 0}:${last?.tools?.length ?? 0}`,
+  );
   return <Dialog className="chat-dialog" overlayClassName="chat-overlay" labelledBy="chat-title" onClose={onClose} dismissOnBackdrop={false}>
       <header className="chat-head">
         <div>
           <AgentPortrait agent={agent} className="chat-portrait" alt="" width={96} height={96} sizes="48px" fallback={<span className="chat-portrait" style={{ background: agent.color }}>{agent.initials}</span>} />
           <div>
-            <h2 id="chat-title">与 {agent.name} 对话</h2>
+            <h2 id="chat-title">与 {agent.name} 单聊</h2>
             <p>{agent.role}</p>
           </div>
         </div>
-        <button type="button" className="icon-close" onClick={onClose} aria-label="关闭一对一对话">×</button>
+        <button type="button" className="icon-close" onClick={onClose} aria-label="关闭单聊">×</button>
       </header>
 
       <div className="chat-stream" ref={streamRef} aria-live="polite">
         {messages.length === 0 && <div className="chat-empty">
           <b>{agent.name}</b>
           <p>“{agent.quote}”</p>
-          <span>直接说出你想讨论的事情。</span>
+          <span>直接说出你想讨论的事情。单聊内容不会存档。</span>
         </div>}
         {messages.map((message, index) => <ChatBubble key={`${message.role}-${index}`} message={message} name={agent.name} />)}
-        {chatting && <div className="bubble assistant pending"><small>{agent.name}</small><p>正在思考…</p></div>}
       </div>
 
       <form className="chat-composer" onSubmit={onSubmit}>
@@ -108,11 +112,21 @@ export function ChatDialog({ agent, messages, input, chatting, onInputChange, on
           placeholder={`给 ${agent.name} 发消息…`}
           aria-label={`给 ${agent.name} 发消息`}
         />
-        <button type="submit" className="solid-button" disabled={!input.trim() || chatting}>发送</button>
+        {chatting
+          ? <button type="button" className="ghost-button" onClick={onStop}>停止</button>
+          : <button type="submit" className="solid-button" disabled={!input.trim()}>发送</button>}
       </form>
   </Dialog>;
 }
 
 const ChatBubble = memo(function ChatBubble({ message, name }: { message: ChatMessage; name: string }) {
-  return <div className={`bubble ${message.role}`}><small>{message.role === "user" ? "你" : name}</small><p>{message.content}</p></div>;
+  const thinking = message.streaming && !message.content;
+  const className = ["bubble", message.role, thinking && "pending", message.failed && "failed"].filter(Boolean).join(" ");
+  return <div className={className}>
+    <small>{message.role === "user" ? "你" : name}</small>
+    <ToolUses tools={message.tools} />
+    {thinking
+      ? <p>正在思考…</p>
+      : <p className={message.streaming ? "typing" : undefined}>{message.content}</p>}
+  </div>;
 });
